@@ -3,7 +3,7 @@
 ## Phase 1 & 2: Blueprints & Guardrails
 - [x] Create `PRD.md`, `ARCHITECTURE.md`, `TASKS.md`, `AGENTS.md`
 - [x] Run `security-scaffold` (`.gitleaks.toml`, `.pre-commit-config.yaml`, `.github/workflows/security.yml`, `.env.example`, `.gitignore`)
-- [ ] **Human Approval Gate #1:** User sign-off on `PRD.md` and `ARCHITECTURE.md`
+- [x] **Human Approval Gate #1:** User sign-off on `PRD.md` and `ARCHITECTURE.md`
 
 ## Phase 3: Code-First UI/UX Prototype
 - [ ] Scaffold Vite + React + TypeScript + Tailwind CSS app on feature branch (`feat/mvp-zakat-calculator`)
