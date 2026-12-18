@@ -67,4 +67,16 @@ describe('App', () => {
     await renderApp()
     expect(screen.getByText(/does not represent any state/)).toBeInTheDocument()
   })
+
+  it('hides unconfirmed states and says which are pending', async () => {
+    await renderApp()
+    const options = within(screen.getByLabelText('State / Federal Territory')).getAllByRole('option')
+    expect(options).toHaveLength(9)
+    expect(options.map((o) => o.textContent).join()).not.toMatch(
+      /Kedah|Pahang|Negeri Sembilan|Perlis|Sabah/,
+    )
+    expect(
+      screen.getByText(/being confirmed: Kedah, Pahang, Negeri Sembilan, Perlis, Sabah/),
+    ).toBeInTheDocument()
+  })
 })

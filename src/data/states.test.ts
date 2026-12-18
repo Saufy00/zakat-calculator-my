@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MALAYSIA_STATES } from './states'
+import { AVAILABLE_STATES, MALAYSIA_STATES, UNCONFIRMED_STATES } from './states'
 import { calculateEmas } from '../engine/emas'
 
 const state = (id: string) => MALAYSIA_STATES.find((s) => s.id === id)!
@@ -43,5 +43,16 @@ describe('State zakat data', () => {
     ['perlis', 85],
   ])('exempts %s worn gold at the %dg threshold', (id, grams) => {
     expect(wornZakat(id, grams)).toBe(0)
+  })
+
+  it('offers only states with a confirmed nisab', () => {
+    expect(UNCONFIRMED_STATES.map((s) => s.id)).toEqual([
+      'kedah',
+      'pahang',
+      'negeri-sembilan',
+      'perlis',
+      'sabah',
+    ])
+    expect(AVAILABLE_STATES).toHaveLength(9)
   })
 })

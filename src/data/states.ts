@@ -21,6 +21,8 @@ export interface StateZakatConfig {
   urufMethod?: UrufMethod
   haddulKifayah: HaddulKifayahDefaults
   lastUpdated: string
+  /** Hidden from the selector until the nisab is confirmed with the zakat board. */
+  unconfirmed?: true
   sourceUrl: string
   paymentPortalUrl: string
 }
@@ -124,6 +126,7 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
   },
   {
     id: 'kedah',
+    unconfirmed: true,
     nameMs: 'Kedah',
     nameEn: 'Kedah',
     boardName: 'Lembaga Zakat Negeri Kedah (LZNK)',
@@ -170,6 +173,7 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
   },
   {
     id: 'pahang',
+    unconfirmed: true,
     nameMs: 'Pahang',
     nameEn: 'Pahang',
     boardName: 'MUIP / Pusat Kutipan Zakat Pahang (PKZP)',
@@ -184,6 +188,7 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
   },
   {
     id: 'negeri-sembilan',
+    unconfirmed: true,
     nameMs: 'Negeri Sembilan',
     nameEn: 'Negeri Sembilan',
     boardName: 'Majlis Agama Islam Negeri Sembilan (MAINS)',
@@ -211,6 +216,7 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
   },
   {
     id: 'perlis',
+    unconfirmed: true,
     nameMs: 'Perlis',
     nameEn: 'Perlis',
     boardName: 'MAIPs Perlis',
@@ -228,6 +234,7 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
   },
   {
     id: 'sabah',
+    unconfirmed: true,
     nameMs: 'Sabah',
     nameEn: 'Sabah',
     boardName: 'Bahagian Zakat & Fitrah MUIS',
@@ -256,3 +263,6 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     paymentPortalUrl: 'https://www.tbs.org.my/',
   },
 ]
+
+export const AVAILABLE_STATES = MALAYSIA_STATES.filter((s) => !s.unconfirmed)
+export const UNCONFIRMED_STATES = MALAYSIA_STATES.filter((s) => s.unconfirmed)

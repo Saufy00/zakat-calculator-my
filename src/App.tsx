@@ -18,7 +18,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { COPY, type Locale } from './data/i18n'
-import { MALAYSIA_STATES } from './data/states'
+import { AVAILABLE_STATES, UNCONFIRMED_STATES } from './data/states'
 import { calculateSummary } from './engine/summary'
 import { fetchLiveRates, type LiveRatesResponse } from './services/ratesClient'
 import { HaulTracker } from './components/HaulTracker'
@@ -153,7 +153,7 @@ export default function App() {
   const [useLiveGold, setUseLiveGold] = useState(false)
 
   const stateConfig =
-    MALAYSIA_STATES.find((s) => s.id === stateId) ?? MALAYSIA_STATES[0]
+    AVAILABLE_STATES.find((s) => s.id === stateId) ?? AVAILABLE_STATES[0]
 
   const [customNisab, setCustomNisab] = useState<string | null>(null)
   const [customGoldPrice, setCustomGoldPrice] = useState<string | null>(null)
@@ -527,12 +527,21 @@ export default function App() {
                 onChange={(e) => handleStateChange(e.target.value)}
                 className="w-full rounded-xl border border-emerald-950/12 bg-white/90 px-3.5 py-2.5 text-sm font-medium text-[#0F1F18] shadow-2xs transition-colors hover:border-[#0B523C]/35 focus:border-[#0B523C] focus:outline-none focus:ring-2 focus:ring-[#0B523C]/20"
               >
-                {MALAYSIA_STATES.map((s) => (
+                {AVAILABLE_STATES.map((s) => (
                   <option key={s.id} value={s.id}>
                     {locale === 'ms' ? s.nameMs : s.nameEn} — {s.boardName}
                   </option>
                 ))}
               </select>
+              {UNCONFIRMED_STATES.length > 0 && (
+                <p className="mt-1.5 text-[11px] leading-snug text-[#4B5E55]">
+                  {t.statesPending}{' '}
+                  {UNCONFIRMED_STATES.map((s) =>
+                    locale === 'ms' ? s.nameMs : s.nameEn,
+                  ).join(', ')}
+                  .
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 md:col-span-7">
