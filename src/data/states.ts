@@ -83,11 +83,12 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nameMs: 'Johor',
     nameEn: 'Johor',
     boardName: 'Majlis Agama Islam Negeri Johor (MAINJ)',
-    nisabRm: 47180,
+    // Nisab and 425g Uruf: https://www.maij.gov.my/?page_id=110
+    nisabRm: 47179.76,
     goldPricePerGramRm: 555.06,
-    urufGrams: 850,
+    urufGrams: 425,
     haddulKifayah: DEFAULT_HK,
-    lastUpdated: '2026-01-15',
+    lastUpdated: '2026-12-18',
     sourceUrl: 'https://www.maij.gov.my/',
     paymentPortalUrl: 'https://www.maij.gov.my/',
   },
@@ -98,9 +99,12 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     boardName: 'Zakat MAINPP (Pulau Pinang)',
     nisabRm: 33890,
     goldPricePerGramRm: 398.71,
-    urufGrams: 165,
+    // Uruf 250g, charged on the full weight:
+    // https://zakat.mainpp.gov.my/zakat-emas-perak/
+    urufGrams: 250,
+    urufMethod: 'whole',
     haddulKifayah: DEFAULT_HK,
-    lastUpdated: '2026-01-15',
+    lastUpdated: '2026-12-18',
     sourceUrl: 'https://zakat.mainpp.gov.my/',
     paymentPortalUrl: 'https://zakat.mainpp.gov.my/',
   },
@@ -109,11 +113,12 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nameMs: 'Perak',
     nameEn: 'Perak',
     boardName: 'Majlis Agama Islam & Adat Melayu Perak (MAIPk)',
-    nisabRm: 45754,
-    goldPricePerGramRm: 538.28,
+    // Published monthly; November 2026: https://zapar.com.my/nisab
+    nisabRm: 45259.18,
+    goldPricePerGramRm: 532.46,
     urufGrams: 500,
     haddulKifayah: DEFAULT_HK,
-    lastUpdated: '2026-01-15',
+    lastUpdated: '2026-12-18',
     sourceUrl: 'https://www.maipk.gov.my/',
     paymentPortalUrl: 'https://www.maipk.gov.my/',
   },
@@ -122,9 +127,11 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nameMs: 'Kedah',
     nameEn: 'Kedah',
     boardName: 'Lembaga Zakat Negeri Kedah (LZNK)',
+    // Nisab not confirmed with LZNK.
     nisabRm: 32871,
     goldPricePerGramRm: 386.72,
-    urufGrams: 170,
+    // https://www.lznk.com.my/zakat-emas/
+    urufGrams: 200,
     haddulKifayah: DEFAULT_HK,
     lastUpdated: '2026-01-15',
     sourceUrl: 'https://www.lznk.com.my/',
@@ -151,11 +158,13 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nameMs: 'Terengganu',
     nameEn: 'Terengganu',
     boardName: 'MAIDAM Terengganu',
-    nisabRm: 49102,
-    goldPricePerGramRm: 577.67,
+    // 2026 gold price x 85g:
+    // https://ezakat.maidam.gov.my/online/kalkulatoremas2.php
+    nisabRm: 49028.85,
+    goldPricePerGramRm: 576.81,
     urufGrams: 850,
     haddulKifayah: DEFAULT_HK,
-    lastUpdated: '2026-01-15',
+    lastUpdated: '2026-12-18',
     sourceUrl: 'https://ezakat.maidam.gov.my/',
     paymentPortalUrl: 'https://ezakat.maidam.gov.my/',
   },
@@ -164,6 +173,7 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nameMs: 'Pahang',
     nameEn: 'Pahang',
     boardName: 'MUIP / Pusat Kutipan Zakat Pahang (PKZP)',
+    // Nisab not confirmed with PKZP.
     nisabRm: 29400,
     goldPricePerGramRm: 345.88,
     urufGrams: 500,
@@ -177,6 +187,7 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nameMs: 'Negeri Sembilan',
     nameEn: 'Negeri Sembilan',
     boardName: 'Majlis Agama Islam Negeri Sembilan (MAINS)',
+    // Nisab not confirmed with MAINS.
     nisabRm: 29650,
     goldPricePerGramRm: 348.82,
     urufGrams: 200,
@@ -203,9 +214,13 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nameMs: 'Perlis',
     nameEn: 'Perlis',
     boardName: 'MAIPs Perlis',
+    // Nisab not confirmed with MAIPs.
     nisabRm: 29350,
     goldPricePerGramRm: 345.29,
+    // No Uruf in Perlis: worn gold above 85g is zakatable in full:
+    // https://muftiperlis.gov.my/index.php/en/himpunan-fatwa-negeri/118-fatwa-zakat-emas-perhiasan
     urufGrams: 85,
+    urufMethod: 'whole',
     haddulKifayah: DEFAULT_HK,
     lastUpdated: '2026-01-15',
     sourceUrl: 'https://www.maips.gov.my/',
@@ -216,6 +231,7 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nameMs: 'Sabah',
     nameEn: 'Sabah',
     boardName: 'Bahagian Zakat & Fitrah MUIS',
+    // Nisab not confirmed with MUIS.
     nisabRm: 36979,
     goldPricePerGramRm: 435.05,
     urufGrams: 152,
@@ -229,11 +245,13 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nameMs: 'Sarawak',
     nameEn: 'Sarawak',
     boardName: 'Tabung Baitulmal Sarawak (TBS)',
-    nisabRm: 29250,
-    goldPricePerGramRm: 344.12,
+    // Published monthly; September 2026: https://www.tbs.org.my/www/?news=5593
+    nisabRm: 46294.89,
+    goldPricePerGramRm: 544.65,
+    // To confirm with TBS: its FAQ still says 775g.
     urufGrams: 90,
     haddulKifayah: DEFAULT_HK,
-    lastUpdated: '2026-01-15',
+    lastUpdated: '2026-09-24',
     sourceUrl: 'https://www.tbs.org.my/',
     paymentPortalUrl: 'https://www.tbs.org.my/',
   },

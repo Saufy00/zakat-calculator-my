@@ -22,4 +22,26 @@ describe('State zakat data', () => {
     expect(wornZakat('kelantan', 10)).toBe(0)
     expect(wornZakat('kelantan', 700)).toBe(1100.03)
   })
+
+  it.each([
+    ['johor', 500, 1040.74],
+    ['penang', 258, 2571.68],
+    ['perak', 600, 1331.15],
+    ['kedah', 300, 966.8],
+    ['terengganu', 900, 721.01],
+    ['perlis', 100, 863.23],
+  ])('charges %s worn gold of %dg by the published method', (id, grams, zakat) => {
+    expect(wornZakat(id, grams)).toBe(zakat)
+  })
+
+  it.each([
+    ['johor', 425],
+    ['penang', 250],
+    ['perak', 500],
+    ['kedah', 200],
+    ['terengganu', 850],
+    ['perlis', 85],
+  ])('exempts %s worn gold at the %dg threshold', (id, grams) => {
+    expect(wornZakat(id, grams)).toBe(0)
+  })
 })
