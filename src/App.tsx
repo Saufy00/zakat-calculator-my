@@ -237,7 +237,7 @@ export default function App() {
       <header className="no-print sticky top-0 z-20 border-b border-emerald-950/8 bg-white/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#006C33] via-[#0D9488] to-[#0891B2] text-[#FEF08A] font-display text-2xl shadow-md shadow-teal-900/25 ring-1 ring-inset ring-white/25">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F513B] to-[#082E22] text-[#EDE0B8] font-display text-2xl shadow-xs ring-1 ring-inset ring-white/12">
               Z
             </div>
             <div>
@@ -285,7 +285,7 @@ export default function App() {
 
       <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 sm:px-6 sm:pt-8 lg:pb-10">
         {/* Beginner Quick Guide */}
-        <section className="no-print mb-5 rounded-[20px] border border-emerald-900/12 bg-gradient-to-r from-[#ECF6F1]/90 via-[#F2F8F5]/90 to-[#F9F6EC]/90 px-4 py-3.5 sm:px-5 backdrop-blur-md shadow-2xs">
+        <section className="no-print mb-5 rounded-[18px] border border-emerald-950/8 bg-white px-4 py-3.5 sm:px-5 shadow-2xs">
           <button
             type="button"
             aria-expanded={showGuide}
@@ -340,33 +340,33 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 md:col-span-7">
-              <div className="rounded-xl border border-emerald-500/20 bg-gradient-to-br from-[#E6FFF3] via-[#ECFEF8] to-[#E0F9FF] px-3.5 py-2.5">
-                <div className="text-[11px] font-semibold text-[#065F46]">
+              <div className="rounded-xl border border-emerald-950/8 bg-[#F8F7F4] px-3.5 py-2.5">
+                <div className="text-[11px] font-medium text-[#526058]">
                   {t.nisabLabel}
                 </div>
-                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#042F2E]">
+                <div className="mt-0.5 text-sm sm:text-base font-semibold tabular-nums text-[#0B3B2C]">
                   {formatRm(nisab)}
                 </div>
-                <div className="mt-1 text-[10px] leading-snug text-[#115E59]">
+                <div className="mt-1 text-[10px] leading-snug text-[#637069]">
                   {t.nisabHint}
                 </div>
               </div>
-              <div className="rounded-xl border border-amber-500/25 bg-gradient-to-br from-[#FFFBEB] via-[#FEF3C7]/70 to-[#FDE68A]/45 px-3.5 py-2.5">
-                <div className="text-[11px] font-semibold text-[#78350F]">
+              <div className="rounded-xl border border-emerald-950/8 bg-[#F8F7F4] px-3.5 py-2.5">
+                <div className="text-[11px] font-medium text-[#526058]">
                   {t.urufLabel}
                 </div>
-                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#451A03]">
+                <div className="mt-0.5 text-sm sm:text-base font-semibold tabular-nums text-[#141816]">
                   {stateConfig.urufGrams}g
                 </div>
-                <div className="mt-1 text-[10px] leading-snug text-[#78350F]">
+                <div className="mt-1 text-[10px] leading-snug text-[#637069]">
                   {t.urufHint}
                 </div>
               </div>
-              <div className="rounded-xl border border-cyan-500/20 bg-gradient-to-br from-[#ECFEFF] via-[#E6FFFA] to-[#F0FDF4] px-3.5 py-2.5">
-                <div className="text-[11px] font-semibold text-[#0E7490]">
+              <div className="rounded-xl border border-emerald-950/8 bg-[#F8F7F4] px-3.5 py-2.5">
+                <div className="text-[11px] font-medium text-[#526058]">
                   {t.goldPriceLabel}
                 </div>
-                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#083344]">
+                <div className="mt-0.5 text-sm sm:text-base font-semibold tabular-nums text-[#141816]">
                   {formatRm(goldPrice)}
                 </div>
               </div>
@@ -499,8 +499,8 @@ export default function App() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`btn-tactile flex flex-col items-start rounded-2xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B523C]/40 ${
                       active
-                        ? 'border-transparent bg-gradient-to-br from-[#006C33] via-[#0D9488] to-[#0891B2] text-white shadow-lg shadow-teal-900/25 ring-1 ring-inset ring-white/25'
-                        : 'border-emerald-950/10 bg-white/80 text-[#0F1F18] backdrop-blur-sm hover:border-teal-600/40 hover:bg-white hover:shadow-sm'
+                        ? 'border-transparent bg-gradient-to-br from-[#0F513B] to-[#082E22] text-white shadow-sm ring-1 ring-inset ring-white/12'
+                        : 'border-emerald-950/8 bg-white text-[#141816] hover:border-emerald-950/20 hover:bg-[#FAF9F6]'
                     }`}
                   >
                     <Icon
@@ -569,7 +569,7 @@ export default function App() {
                     </button>
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
                     <Field
                       label={t.pendapatan.annualSalary}
                       hint={t.pendapatan.annualSalaryHint}
@@ -876,7 +876,7 @@ export default function App() {
                   href={stateConfig.paymentPortalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-tactile inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FDE047] via-[#F5B82E] to-[#E5A00D] px-4 py-2.5 text-xs font-bold text-[#042F2E] shadow-md shadow-amber-950/25 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                  className="btn-tactile inline-flex items-center justify-center gap-2 rounded-xl bg-[#EDE0B8] px-4 py-2.5 text-xs font-semibold text-[#07261C] shadow-xs hover:bg-[#F4E9C9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                 >
                   {t.summary.payPortalBtn}
                   <ExternalLink className="h-3.5 w-3.5" />

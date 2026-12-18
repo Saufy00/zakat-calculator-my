@@ -20,13 +20,7 @@
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
     color: var(--ink-primary);
-    background-color: #eef8f5;
-    background-image:
-      radial-gradient(ellipse 75% 55% at 8% -5%, rgba(0, 255, 135, 0.24), transparent 58%),
-      radial-gradient(ellipse 70% 50% at 92% 4%, rgba(96, 239, 255, 0.28), transparent 55%),
-      radial-gradient(ellipse 60% 45% at 50% 100%, rgba(237, 182, 16, 0.18), transparent 60%),
-      linear-gradient(160deg, #effbf6 0%, #e7f6f8 48%, #fbf6e9 100%);
-    background-attachment: fixed;
+    background-color: #f6f5f1;
     caret-color: var(--emerald-primary);
   }
 
@@ -64,29 +58,24 @@
   transform: scale(0.97);
 }
 
-/* Frosted elevated Apple card surface */
+/* Quiet elevated card surface */
 .apple-card {
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(11, 82, 60, 0.09);
+  background: #ffffff;
+  border: 1px solid rgba(15, 25, 20, 0.08);
   box-shadow:
-    0 1px 2px rgba(7, 43, 32, 0.04),
-    0 12px 32px -8px rgba(7, 43, 32, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 1px 2px rgba(15, 25, 20, 0.03),
+    0 8px 24px -10px rgba(15, 25, 20, 0.06);
 }
 
-/* Hero Apple Card: Bold Coolors Emerald -> Teal -> Liquid Gold glow */
+/* The ONE Gradient Moment: Satin anodized emerald-to-pine card */
 .apple-hero-card {
   background:
-    radial-gradient(circle at 92% 8%, rgba(237, 182, 16, 0.34), transparent 44%),
-    radial-gradient(circle at 8% 92%, rgba(0, 255, 135, 0.28), transparent 48%),
-    radial-gradient(circle at 85% 88%, rgba(96, 239, 255, 0.22), transparent 45%),
-    linear-gradient(135deg, #006c33 0%, #065f46 38%, #0f766e 74%, #083344 100%);
+    linear-gradient(118deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 44%),
+    linear-gradient(140deg, #0f513b 0%, #093526 54%, #0a3834 100%);
   box-shadow:
-    0 24px 48px -12px rgba(6, 78, 59, 0.45),
-    0 6px 16px -4px rgba(15, 118, 110, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    0 18px 38px -14px rgba(7, 38, 28, 0.36),
+    0 4px 12px -4px rgba(7, 38, 28, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 /* Subtle themed scrollbars */
