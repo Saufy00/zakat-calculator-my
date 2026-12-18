@@ -1,13 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="14" fill="#0B4F3A" />
-  <text
-    x="50%"
-    y="54%"
-    dominant-baseline="middle"
-    text-anchor="middle"
-    fill="#F4E7C3"
-    font-family="Georgia, 'Times New Roman', serif"
-    font-size="40"
-    font-weight="600"
-  >Z</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F513B" />
+      <stop offset="55%" stop-color="#093526" />
+      <stop offset="100%" stop-color="#0A3834" />
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="64" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+  <rect width="64" height="64" rx="16" fill="url(#sheen)" />
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5" />
+  <!-- Subtle 8-point Islamic geometric star (Rub el Hizb) -->
+  <rect x="17" y="17" width="30" height="30" rx="4" stroke="#EDE0B8" stroke-opacity="0.35" stroke-width="1.5" />
+  <rect x="17" y="17" width="30" height="30" rx="4" transform="rotate(45 32 32)" stroke="#EDE0B8" stroke-opacity="0.35" stroke-width="1.5" />
+  <!-- Crisp Z monogram -->
+  <path d="M23.5 23H40.5L23.5 41H40.5" stroke="#EDE0B8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
 </svg>
