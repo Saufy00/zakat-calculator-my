@@ -150,7 +150,8 @@ export default function App() {
   const summaryRef = useRef<HTMLElement | null>(null)
   const calculatorRef = useRef<HTMLDivElement | null>(null)
   const [liveRates, setLiveRates] = useState<LiveRatesResponse | null>(null)
-  const [useLiveGold, setUseLiveGold] = useState(true)
+  // Hybrid default: official state gazetted Nisab (false) + live gold price for Zakat Emas
+  const [useLiveNisab, setUseLiveNisab] = useState(false)
 
   const stateConfig =
     MALAYSIA_STATES.find((s) => s.id === stateId) ?? MALAYSIA_STATES[0]
@@ -189,13 +190,16 @@ export default function App() {
     }
   }, [])
 
-  const isLiveActive = Boolean(liveRates && liveRates.source === 'live' && useLiveGold)
+  const isLiveAvailable = Boolean(liveRates && liveRates.source === 'live')
+  const isLiveNisabActive = Boolean(isLiveAvailable && useLiveNisab)
   const nisab =
     customNisab ??
-    (isLiveActive && liveRates ? liveRates.derivedNisabRm : stateConfig.nisabRm)
+    (isLiveNisabActive && liveRates
+      ? liveRates.derivedNisabRm
+      : stateConfig.nisabRm)
   const goldPrice =
     customGoldPrice ??
-    (isLiveActive && liveRates
+    (isLiveAvailable && liveRates
       ? liveRates.goldPricePerGramRm
       : stateConfig.goldPricePerGramRm)
 
@@ -556,16 +560,22 @@ export default function App() {
 
           <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-950/8 pt-3 text-xs text-[#4B5E55]">
             <div className="flex flex-wrap items-center gap-3">
-              {isLiveActive && (
+              {isLiveAvailable && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#093D2D]">
                   <Radio className="h-3 w-3 text-emerald-600" />
-                  {locale === 'ms' ? 'Emas 85g Langsung' : 'Live 85g Gold'}
+                  {isLiveNisabActive
+                    ? locale === 'ms'
+                      ? 'Nisab & Emas Langsung'
+                      : 'Live 85g Nisab & Gold'
+                    : locale === 'ms'
+                      ? 'Nisab Rasmi · Emas Langsung'
+                      : 'Official Nisab · Live Gold'}
                 </span>
               )}
               <span>
                 {t.lastUpdated}:{' '}
                 <strong className="text-[#0F1F18]">
-                  {isLiveActive && liveRates
+                  {isLiveNisabActive && liveRates
                     ? liveRates.fetchedAt.slice(0, 10)
                     : stateConfig.lastUpdated}
                 </strong>
@@ -581,19 +591,19 @@ export default function App() {
               </a>
             </div>
             <div className="flex items-center gap-3">
-              {liveRates?.source === 'live' && (
+              {isLiveAvailable && (
                 <button
                   type="button"
-                  onClick={() => setUseLiveGold((prev) => !prev)}
+                  onClick={() => setUseLiveNisab((prev) => !prev)}
                   className="btn-tactile rounded-lg px-2 py-1 font-medium text-[#4B5E55] hover:bg-emerald-950/5 hover:text-[#093D2D]"
                 >
-                  {useLiveGold
+                  {useLiveNisab
                     ? locale === 'ms'
-                      ? 'Guna kadar tetap negeri'
-                      : 'Use state fixed rate'
+                      ? 'Guna nisab rasmi negeri'
+                      : 'Use official state Nisab'
                     : locale === 'ms'
-                      ? 'Guna kadar emas langsung'
-                      : 'Use live gold rate'}
+                      ? 'Guna nisab 85g emas langsung'
+                      : 'Use live 85g gold Nisab'}
                 </button>
               )}
               <button
