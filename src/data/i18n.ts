@@ -26,6 +26,7 @@ export const COPY = {
       simpanan: 'Simpanan',
       emas: 'Emas',
       kwsp: 'KWSP / EPF',
+      crypto: 'Kripto',
     },
     pendapatan: {
       title: 'Zakat Pendapatan',
@@ -44,9 +45,13 @@ export const COPY = {
       tabungHaji: 'Simpanan Tabung Haji / Zakat Lain',
     },
     simpanan: {
-      title: 'Zakat Simpanan',
-      desc: 'Masukkan baki terendah dalam tempoh setahun (haul) bagi semua akaun simpanan anda.',
-      lowestBalance: 'Jumlah Baki Terendah Setahun (RM)',
+      title: 'Zakat Simpanan, E-Dompet, ASB & TH',
+      desc: 'Masukkan baki terendah setahun (haul) bagi akaun bank, e-dompet, ASB dan Tabung Haji.',
+      lowestBalance: 'Simpanan Bank — Baki Terendah (RM)',
+      eWallets: 'E-Dompet: TnG GO+, MAE, GrabPay, Boost (RM)',
+      asb: 'Baki ASB / Amanah Saham (RM)',
+      tabungHaji: 'Baki Tabung Haji (RM)',
+      thPaidLabel: 'Tabung Haji sudah bayar zakat bagi pihak saya (dikecualikan)',
       interestPurify: 'Tolakan Faedah Konvensional / Tidak Patuh Syariah (RM)',
     },
     emas: {
@@ -58,8 +63,15 @@ export const COPY = {
     },
     kwsp: {
       title: 'Zakat KWSP / EPF',
-      desc: 'Wajib zakat 2.5% ke atas jumlah pengeluaran KWSP yang layak jika mencapai Nisab.',
-      withdrawalAmount: 'Jumlah Pengeluaran KWSP (RM)',
+      desc: 'Wajib zakat 2.5% ke atas pengeluaran KWSP dan baki Akaun Fleksibel (Akaun 3) yang boleh dikeluarkan bila-bila masa.',
+      withdrawalAmount: 'Jumlah Pengeluaran KWSP Akaun 1 / 2 (RM)',
+      account3Amount: 'Baki KWSP Akaun Fleksibel / Akaun 3 (RM)',
+      account3Hint: 'Akaun 3 dianggap milik sempurna (boleh keluar bila-bila masa) oleh LZS & kebanyakan negeri.',
+    },
+    crypto: {
+      title: 'Zakat Kripto / Aset Digital',
+      desc: 'Aset digital patuh syariah (cth. BTC, ETH, stablecoin) yang disimpan untuk pelaburan atau dagangan dikenakan zakat 2.5% atas nilai pasaran semasa jika ≥ Nisab & cukup haul.',
+      marketValue: 'Nilai Pasaran Semasa Kripto (RM)',
     },
     summary: {
       title: 'Ringkasan Zakat Tahunan',
@@ -134,6 +146,7 @@ export const COPY = {
       simpanan: 'Savings',
       emas: 'Gold',
       kwsp: 'EPF / KWSP',
+      crypto: 'Crypto',
     },
     pendapatan: {
       title: 'Zakat on Income',
@@ -152,9 +165,13 @@ export const COPY = {
       tabungHaji: 'Tabung Haji / Other Savings',
     },
     simpanan: {
-      title: 'Zakat on Savings',
-      desc: 'Enter the lowest combined balance held over a full lunar year (haul) across your accounts.',
-      lowestBalance: 'Lowest Annual Balance (RM)',
+      title: 'Zakat on Savings, E-Wallets, ASB & TH',
+      desc: 'Enter your lowest annual balance (haul) across bank accounts, e-wallets, ASB, and Tabung Haji.',
+      lowestBalance: 'Bank Savings — Lowest Balance (RM)',
+      eWallets: 'E-Wallets: TnG GO+, MAE, GrabPay, Boost (RM)',
+      asb: 'ASB / Unit Trust Balance (RM)',
+      tabungHaji: 'Tabung Haji Balance (RM)',
+      thPaidLabel: 'Tabung Haji already paid zakat on my behalf (exclude)',
       interestPurify: 'Conventional Interest Purification (RM)',
     },
     emas: {
@@ -166,8 +183,15 @@ export const COPY = {
     },
     kwsp: {
       title: 'Zakat on EPF / KWSP',
-      desc: '2.5% zakat applies to eligible EPF withdrawals that meet or exceed the Nisab threshold.',
-      withdrawalAmount: 'EPF Withdrawal Amount (RM)',
+      desc: '2.5% zakat applies to eligible EPF withdrawals and Flexible Account (Account 3) balances that can be withdrawn anytime.',
+      withdrawalAmount: 'EPF Account 1 / 2 Withdrawal (RM)',
+      account3Amount: 'EPF Flexible Account / Account 3 Balance (RM)',
+      account3Hint: 'Account 3 is treated as full ownership (milik sempurna) by LZS and most state boards.',
+    },
+    crypto: {
+      title: 'Zakat on Crypto / Digital Assets',
+      desc: 'Shariah-compliant digital assets (e.g. BTC, ETH, stablecoins) held for investment or trading are zakatable at 2.5% of current MYR market value if ≥ Nisab & full haul.',
+      marketValue: 'Current Crypto Market Value (RM)',
     },
     summary: {
       title: 'Annual Zakat Summary',

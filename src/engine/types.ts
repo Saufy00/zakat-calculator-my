@@ -31,6 +31,10 @@ export interface PendapatanInput {
 
 export interface SimpananInput {
   lowestBalanceRm: number
+  eWalletsRm?: number
+  asbRm?: number
+  tabungHajiRm?: number
+  tabungHajiZakatPaid?: boolean
   interestPurificationRm: number
 }
 
@@ -47,6 +51,11 @@ export interface EmasResult extends ZakatCategoryResult {
 
 export interface KwspInput {
   withdrawalAmountRm: number
+  account3BalanceRm?: number
+}
+
+export interface CryptoInput {
+  marketValueRm: number
 }
 
 export interface RateContext {
@@ -60,6 +69,7 @@ export interface ZakatSummary {
   simpanan: ZakatCategoryResult
   emas: EmasResult
   kwsp: ZakatCategoryResult
+  crypto: ZakatCategoryResult
   totalAnnualZakatRm: number
   monthlyEquivalentRm: number
 }

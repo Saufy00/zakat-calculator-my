@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
+  Bitcoin,
   Building2,
   ChevronDown,
   Coins,
@@ -18,7 +19,7 @@ import { MALAYSIA_STATES } from './data/states'
 import { calculateSummary } from './engine/summary'
 import { fetchLiveRates, type LiveRatesResponse } from './services/ratesClient'
 
-type TabId = 'pendapatan' | 'simpanan' | 'emas' | 'kwsp'
+type TabId = 'pendapatan' | 'simpanan' | 'emas' | 'kwsp' | 'crypto'
 
 function formatRm(value: number): string {
   return new Intl.NumberFormat('ms-MY', {
@@ -104,12 +105,19 @@ export default function App() {
   const [deductionTh, setDeductionTh] = useState('1200')
 
   const [savingsBalance, setSavingsBalance] = useState('45000')
+  const [eWalletsBalance, setEWalletsBalance] = useState('0')
+  const [asbBalance, setAsbBalance] = useState('0')
+  const [tabungHajiBalance, setTabungHajiBalance] = useState('0')
+  const [tabungHajiPaid, setTabungHajiPaid] = useState(true)
   const [savingsInterest, setSavingsInterest] = useState('0')
 
   const [goldStoredGrams, setGoldStoredGrams] = useState('0')
   const [goldWornGrams, setGoldWornGrams] = useState('0')
 
   const [kwspWithdrawal, setKwspWithdrawal] = useState('0')
+  const [kwspAccount3, setKwspAccount3] = useState('0')
+
+  const [cryptoValue, setCryptoValue] = useState('0')
 
   const t = COPY[locale]
 
@@ -133,6 +141,10 @@ export default function App() {
           },
           simpanan: {
             lowestBalanceRm: parsePositive(savingsBalance),
+            eWalletsRm: parsePositive(eWalletsBalance),
+            asbRm: parsePositive(asbBalance),
+            tabungHajiRm: parsePositive(tabungHajiBalance),
+            tabungHajiZakatPaid: tabungHajiPaid,
             interestPurificationRm: parsePositive(savingsInterest),
           },
           emas: {
@@ -141,6 +153,10 @@ export default function App() {
           },
           kwsp: {
             withdrawalAmountRm: parsePositive(kwspWithdrawal),
+            account3BalanceRm: parsePositive(kwspAccount3),
+          },
+          crypto: {
+            marketValueRm: parsePositive(cryptoValue),
           },
         },
         {
@@ -155,10 +171,16 @@ export default function App() {
       bonusOther,
       totalDeductions,
       savingsBalance,
+      eWalletsBalance,
+      asbBalance,
+      tabungHajiBalance,
+      tabungHajiPaid,
       savingsInterest,
       goldStoredGrams,
       goldWornGrams,
       kwspWithdrawal,
+      kwspAccount3,
+      cryptoValue,
       nisab,
       goldPrice,
       stateConfig.urufGrams,
@@ -199,6 +221,12 @@ export default function App() {
       label: t.tabs.kwsp,
       icon: Building2,
       amount: summary.kwsp.zakatPayableRm,
+    },
+    {
+      id: 'crypto',
+      label: t.tabs.crypto,
+      icon: Bitcoin,
+      amount: summary.crypto.zakatPayableRm,
     },
   ]
 
@@ -435,7 +463,7 @@ export default function App() {
         <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
           <div className="no-print lg:col-span-7 space-y-4">
             <nav
-              className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-5 gap-2"
               aria-label="Zakat categories"
             >
               {tabs.map((tab) => {
@@ -580,11 +608,35 @@ export default function App() {
                       onChange={setSavingsBalance}
                     />
                     <Field
+                      label={t.simpanan.eWallets}
+                      value={eWalletsBalance}
+                      onChange={setEWalletsBalance}
+                    />
+                    <Field
+                      label={t.simpanan.asb}
+                      value={asbBalance}
+                      onChange={setAsbBalance}
+                    />
+                    <Field
+                      label={t.simpanan.tabungHaji}
+                      value={tabungHajiBalance}
+                      onChange={setTabungHajiBalance}
+                    />
+                    <Field
                       label={t.simpanan.interestPurify}
                       value={savingsInterest}
                       onChange={setSavingsInterest}
                     />
                   </div>
+                  <label className="flex items-center gap-2.5 rounded-xl border border-[#E3E0D6] bg-[#FAF9F6] px-3.5 py-2.5 text-xs text-[#254035] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={tabungHajiPaid}
+                      onChange={(e) => setTabungHajiPaid(e.target.checked)}
+                      className="h-4 w-4 accent-[#0B4F3A]"
+                    />
+                    <span>{t.simpanan.thPaidLabel}</span>
+                  </label>
                 </div>
               )}
 
@@ -623,10 +675,36 @@ export default function App() {
                     </h2>
                     <p className="mt-1 text-sm text-[#55635C]">{t.kwsp.desc}</p>
                   </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field
+                      label={t.kwsp.withdrawalAmount}
+                      value={kwspWithdrawal}
+                      onChange={setKwspWithdrawal}
+                    />
+                    <Field
+                      label={t.kwsp.account3Amount}
+                      hint={t.kwsp.account3Hint}
+                      value={kwspAccount3}
+                      onChange={setKwspAccount3}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'crypto' && (
+                <div className="space-y-5">
+                  <div>
+                    <h2 className="font-display text-2xl text-[#0B4F3A]">
+                      {t.crypto.title}
+                    </h2>
+                    <p className="mt-1 text-sm text-[#55635C]">
+                      {t.crypto.desc}
+                    </p>
+                  </div>
                   <Field
-                    label={t.kwsp.withdrawalAmount}
-                    value={kwspWithdrawal}
-                    onChange={setKwspWithdrawal}
+                    label={t.crypto.marketValue}
+                    value={cryptoValue}
+                    onChange={setCryptoValue}
                   />
                 </div>
               )}
@@ -712,6 +790,7 @@ export default function App() {
                     { key: 'simpanan', label: t.tabs.simpanan, res: summary.simpanan },
                     { key: 'emas', label: t.tabs.emas, res: summary.emas },
                     { key: 'kwsp', label: t.tabs.kwsp, res: summary.kwsp },
+                    { key: 'crypto', label: t.tabs.crypto, res: summary.crypto },
                   ].map(({ key, label, res }) => (
                     <div key={key} className="space-y-1">
                       <div className="font-semibold text-white">{label}</div>

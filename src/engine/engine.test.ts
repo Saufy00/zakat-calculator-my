@@ -3,6 +3,7 @@ import { calculatePendapatan } from './pendapatan'
 import { calculateSimpanan } from './simpanan'
 import { calculateEmas } from './emas'
 import { calculateKwsp } from './kwsp'
+import { calculateCrypto } from './crypto'
 import { calculateSummary } from './summary'
 import type { RateContext } from './types'
 
@@ -118,6 +119,58 @@ describe('Zakat KWSP', () => {
     const res = calculateKwsp({ withdrawalAmountRm: 10000 }, SELANGOR_RATES)
     expect(res.isEligible).toBe(false)
     expect(res.zakatPayableRm).toBe(0)
+  })
+
+  it('includes EPF Account 3 (Akaun Fleksibel) in eligible total', () => {
+    const res = calculateKwsp(
+      { withdrawalAmountRm: 20000, account3BalanceRm: 20000 },
+      SELANGOR_RATES,
+    )
+    expect(res.isEligible).toBe(true)
+    expect(res.taxableAmountRm).toBe(40000)
+    expect(res.zakatPayableRm).toBe(1000)
+  })
+})
+
+describe('Modern Malaysian Assets (E-Wallets, ASB, Tabung Haji, Crypto)', () => {
+  it('combines bank, e-wallets, and ASB, and excludes Tabung Haji when already paid', () => {
+    const res = calculateSimpanan(
+      {
+        lowestBalanceRm: 20000,
+        eWalletsRm: 5000,
+        asbRm: 15000,
+        tabungHajiRm: 30000,
+        tabungHajiZakatPaid: true,
+        interestPurificationRm: 0,
+      },
+      SELANGOR_RATES,
+    )
+    expect(res.taxableAmountRm).toBe(40000)
+    expect(res.isEligible).toBe(true)
+    expect(res.zakatPayableRm).toBe(1000)
+  })
+
+  it('includes Tabung Haji when user unchecks TH already paid', () => {
+    const res = calculateSimpanan(
+      {
+        lowestBalanceRm: 10000,
+        tabungHajiRm: 30000,
+        tabungHajiZakatPaid: false,
+        interestPurificationRm: 0,
+      },
+      SELANGOR_RATES,
+    )
+    expect(res.taxableAmountRm).toBe(40000)
+    expect(res.zakatPayableRm).toBe(1000)
+  })
+
+  it('calculates 2.5% on crypto >= Nisab and 0 below Nisab', () => {
+    expect(
+      calculateCrypto({ marketValueRm: 50000 }, SELANGOR_RATES).zakatPayableRm,
+    ).toBe(1250)
+    expect(
+      calculateCrypto({ marketValueRm: 10000 }, SELANGOR_RATES).zakatPayableRm,
+    ).toBe(0)
   })
 })
 
