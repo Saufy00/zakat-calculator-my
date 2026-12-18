@@ -118,7 +118,8 @@
 @media print {
   body {
     background: #ffffff !important;
-    color: #000000 !important;
+    background-image: none !important;
+    color: #0f1f18 !important;
   }
 
   .no-print {
@@ -127,5 +128,30 @@
 
   .print-only {
     display: block !important;
+  }
+
+  /* Crisp, high-contrast ink-friendly print receipt */
+  .apple-hero-card,
+  .apple-card {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f1f18 !important;
+    border: 1px solid #cbd5d0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .apple-hero-card *,
+  .apple-card * {
+    color: #0f1f18 !important;
+    text-shadow: none !important;
+    border-color: #d8e0dc !important;
+  }
+
+  .apple-hero-card .font-display {
+    color: #072b20 !important;
   }
 }
