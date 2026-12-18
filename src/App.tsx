@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import {
   Bitcoin,
   Building2,
@@ -50,9 +50,11 @@ export default function App() {
   const [stateId, setStateId] = useState<string>('selangor')
   const [activeTab, setActiveTab] = useState<TabId>('pendapatan')
   const [showOverride, setShowOverride] = useState(false)
-  const [showGuide, setShowGuide] = useState(true)
-  const [showBreakdown, setShowBreakdown] = useState(true)
+  const [showGuide, setShowGuide] = useState(false)
+  const [showBreakdown, setShowBreakdown] = useState(false)
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0)
+  const nisabOverrideId = useId()
+  const goldOverrideId = useId()
   const [liveRates, setLiveRates] = useState<LiveRatesResponse | null>(null)
   const [useLiveGold, setUseLiveGold] = useState(true)
 
@@ -231,46 +233,48 @@ export default function App() {
   ]
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] text-[#14201A]">
-      <header className="no-print border-b border-[#E3E0D6] bg-white/90 backdrop-blur-sm sticky top-0 z-20">
+    <div className="min-h-screen text-[#0F1F18]">
+      <header className="no-print sticky top-0 z-20 border-b border-emerald-950/8 bg-white/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0B4F3A] text-[#F4E7C3] font-display text-xl">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0E6449] via-[#0A4734] to-[#062B20] text-[#F6E7C1] font-display text-2xl shadow-sm shadow-emerald-950/20 ring-1 ring-inset ring-white/15">
               Z
             </div>
             <div>
-              <h1 className="font-display text-xl sm:text-2xl leading-tight tracking-tight text-[#0B4F3A]">
+              <h1 className="font-display text-xl sm:text-2xl leading-tight tracking-tight text-[#093D2D]">
                 {t.appTitle}
               </h1>
-              <p className="hidden sm:block text-xs text-[#55635C]">
+              <p className="hidden sm:block text-xs text-[#4B5E55]">
                 {t.appSubtitle}
               </p>
             </div>
           </div>
 
           <div
-            className="inline-flex rounded-lg border border-[#D8D4C8] bg-[#F7F6F2] p-0.5 text-xs font-semibold"
+            className="inline-flex rounded-full border border-emerald-950/10 bg-emerald-950/[0.04] p-1 text-xs font-semibold backdrop-blur-md"
             role="group"
             aria-label="Language"
           >
             <button
               type="button"
+              aria-pressed={locale === 'ms'}
               onClick={() => setLocale('ms')}
-              className={`rounded-md px-2.5 py-1.5 transition-colors ${
+              className={`btn-tactile rounded-full px-3.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B523C]/40 ${
                 locale === 'ms'
-                  ? 'bg-[#0B4F3A] text-white'
-                  : 'text-[#44524B] hover:text-[#0B4F3A]'
+                  ? 'bg-gradient-to-b from-[#0D5E45] to-[#083B2B] text-white shadow-xs'
+                  : 'text-[#44574E] hover:text-[#093D2D]'
               }`}
             >
               BM
             </button>
             <button
               type="button"
+              aria-pressed={locale === 'en'}
               onClick={() => setLocale('en')}
-              className={`rounded-md px-2.5 py-1.5 transition-colors ${
+              className={`btn-tactile rounded-full px-3.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B523C]/40 ${
                 locale === 'en'
-                  ? 'bg-[#0B4F3A] text-white'
-                  : 'text-[#44524B] hover:text-[#0B4F3A]'
+                  ? 'bg-gradient-to-b from-[#0D5E45] to-[#083B2B] text-white shadow-xs'
+                  : 'text-[#44574E] hover:text-[#093D2D]'
               }`}
             >
               EN
@@ -279,29 +283,30 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 sm:px-6 sm:pt-8 lg:pb-10">
         {/* Beginner Quick Guide */}
-        <section className="no-print mb-5 rounded-2xl border border-[#D8E5DF] bg-[#EFF6F2] px-4 py-3.5 sm:px-5">
+        <section className="no-print mb-5 rounded-[20px] border border-emerald-900/12 bg-gradient-to-r from-[#ECF6F1]/90 via-[#F2F8F5]/90 to-[#F9F6EC]/90 px-4 py-3.5 sm:px-5 backdrop-blur-md shadow-2xs">
           <button
             type="button"
+            aria-expanded={showGuide}
             onClick={() => setShowGuide((prev) => !prev)}
-            className="flex w-full items-center justify-between gap-2 text-left text-xs sm:text-sm font-semibold text-[#0B4F3A]"
+            className="btn-tactile flex w-full items-center justify-between gap-2 text-left text-xs sm:text-sm font-semibold text-[#093D2D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B523C]/40 rounded-lg"
           >
             <span className="inline-flex items-center gap-2">
-              <HelpCircle className="h-4 w-4 shrink-0" />
+              <HelpCircle className="h-4 w-4 shrink-0 text-[#0B523C]" />
               {t.beginnerToggle}
             </span>
             <ChevronDown
-              className={`h-4 w-4 shrink-0 transition-transform ${
+              className={`h-4 w-4 shrink-0 text-[#0B523C] transition-transform duration-200 ${
                 showGuide ? 'rotate-180' : ''
               }`}
             />
           </button>
           {showGuide && (
-            <ul className="mt-3 grid gap-2 border-t border-[#D8E5DF] pt-3 text-xs leading-relaxed text-[#254035] sm:grid-cols-2">
+            <ul className="mt-3 grid gap-2.5 border-t border-emerald-900/10 pt-3 text-xs leading-relaxed text-[#254035] sm:grid-cols-2">
               {t.beginnerItems.map((item, idx) => (
                 <li key={idx} className="flex items-start gap-2">
-                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0B4F3A] text-[10px] font-bold text-white">
+                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0D5E45] to-[#073426] text-[10px] font-bold text-[#F6E7C1]">
                     {idx + 1}
                   </span>
                   <span>{item}</span>
@@ -311,12 +316,12 @@ export default function App() {
           )}
         </section>
 
-        <section className="no-print mb-6 rounded-2xl border border-[#E3E0D6] bg-white p-4 sm:p-5 shadow-xs">
+        <section className="apple-card no-print mb-6 rounded-[22px] p-4 sm:p-5">
           <div className="grid gap-4 md:grid-cols-12 md:items-end">
             <div className="md:col-span-5">
               <label
                 htmlFor="state-select"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#55635C]"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#4B5E55]"
               >
                 {t.stateLabel}
               </label>
@@ -324,7 +329,7 @@ export default function App() {
                 id="state-select"
                 value={stateId}
                 onChange={(e) => handleStateChange(e.target.value)}
-                className="w-full rounded-xl border border-[#D8D4C8] bg-[#FAF9F6] px-3.5 py-2.5 text-sm font-medium text-[#14201A] focus:border-[#0B4F3A] focus:outline-none focus:ring-2 focus:ring-[#0B4F3A]/20"
+                className="w-full rounded-xl border border-emerald-950/12 bg-white/90 px-3.5 py-2.5 text-sm font-medium text-[#0F1F18] shadow-2xs transition-colors hover:border-[#0B523C]/35 focus:border-[#0B523C] focus:outline-none focus:ring-2 focus:ring-[#0B523C]/20"
               >
                 {MALAYSIA_STATES.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -334,51 +339,51 @@ export default function App() {
               </select>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 md:col-span-7">
-              <div className="rounded-xl bg-[#F7F6F2] px-3 py-2.5">
-                <div className="text-[11px] font-medium text-[#55635C]">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 md:col-span-7">
+              <div className="rounded-xl border border-emerald-950/8 bg-gradient-to-br from-[#F4F8F6] to-[#EDF4F0] px-3.5 py-2.5">
+                <div className="text-[11px] font-medium text-[#4B5E55]">
                   {t.nisabLabel}
                 </div>
-                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#0B4F3A]">
+                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#093D2D]">
                   {formatRm(nisab)}
                 </div>
-                <div className="mt-1 text-[10px] leading-snug text-[#55635C]">
+                <div className="mt-1 text-[10px] leading-snug text-[#55685F]">
                   {t.nisabHint}
                 </div>
               </div>
-              <div className="rounded-xl bg-[#F7F6F2] px-3 py-2.5">
-                <div className="text-[11px] font-medium text-[#55635C]">
+              <div className="rounded-xl border border-emerald-950/8 bg-gradient-to-br from-[#F7F6F0] to-[#F3EFE2] px-3.5 py-2.5">
+                <div className="text-[11px] font-medium text-[#5A5442]">
                   {t.urufLabel}
                 </div>
-                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#14201A]">
+                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#0F1F18]">
                   {stateConfig.urufGrams}g
                 </div>
-                <div className="mt-1 text-[10px] leading-snug text-[#55635C]">
+                <div className="mt-1 text-[10px] leading-snug text-[#5A5442]">
                   {t.urufHint}
                 </div>
               </div>
-              <div className="rounded-xl bg-[#F7F6F2] px-3 py-2.5">
-                <div className="text-[11px] font-medium text-[#55635C]">
+              <div className="rounded-xl border border-emerald-950/8 bg-gradient-to-br from-[#F4F8F6] to-[#F5F3EC] px-3.5 py-2.5">
+                <div className="text-[11px] font-medium text-[#4B5E55]">
                   {t.goldPriceLabel}
                 </div>
-                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#14201A]">
+                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#0F1F18]">
                   {formatRm(goldPrice)}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#EEECE4] pt-3 text-xs text-[#55635C]">
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-950/8 pt-3 text-xs text-[#4B5E55]">
             <div className="flex flex-wrap items-center gap-3">
               {isLiveActive && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-[#0B4F3A]">
-                  <Radio className="h-3 w-3" />
-                  Live 85g Gold
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#093D2D]">
+                  <Radio className="h-3 w-3 text-emerald-600" />
+                  {locale === 'ms' ? 'Emas 85g Langsung' : 'Live 85g Gold'}
                 </span>
               )}
               <span>
                 {t.lastUpdated}:{' '}
-                <strong className="text-[#14201A]">
+                <strong className="text-[#0F1F18]">
                   {isLiveActive && liveRates
                     ? liveRates.fetchedAt.slice(0, 10)
                     : stateConfig.lastUpdated}
@@ -388,7 +393,7 @@ export default function App() {
                 href={stateConfig.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-[#0B4F3A] underline-offset-2 hover:underline"
+                className="btn-tactile inline-flex items-center gap-1 font-medium text-[#0B523C] underline-offset-2 hover:underline"
               >
                 {t.officialSource}
                 <ExternalLink className="h-3 w-3" />
@@ -399,15 +404,22 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setUseLiveGold((prev) => !prev)}
-                  className="font-medium text-[#55635C] hover:text-[#0B4F3A]"
+                  className="btn-tactile rounded-lg px-2 py-1 font-medium text-[#4B5E55] hover:bg-emerald-950/5 hover:text-[#093D2D]"
                 >
-                  {useLiveGold ? 'Use state fixed rate' : 'Use live gold rate'}
+                  {useLiveGold
+                    ? locale === 'ms'
+                      ? 'Guna kadar tetap negeri'
+                      : 'Use state fixed rate'
+                    : locale === 'ms'
+                      ? 'Guna kadar emas langsung'
+                      : 'Use live gold rate'}
                 </button>
               )}
               <button
                 type="button"
+                aria-expanded={showOverride}
                 onClick={() => setShowOverride((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 font-medium text-[#0B4F3A] hover:underline"
+                className="btn-tactile inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold text-[#0B523C] hover:bg-emerald-950/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B523C]/40"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
                 {t.overrideRates}
@@ -416,25 +428,33 @@ export default function App() {
           </div>
 
           {showOverride && (
-            <div className="mt-3 grid gap-3 rounded-xl border border-[#E3E0D6] bg-[#FAF9F6] p-3.5 sm:grid-cols-3 sm:items-end">
+            <div className="mt-3 grid gap-3 rounded-xl border border-emerald-950/10 bg-[#F5F8F6] p-3.5 sm:grid-cols-3 sm:items-end">
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#44524B]">
+                <label
+                  htmlFor={nisabOverrideId}
+                  className="mb-1 block text-xs font-medium text-[#3C5046]"
+                >
                   {t.nisabLabel} (RM)
                 </label>
                 <input
+                  id={nisabOverrideId}
                   type="number"
                   min="0"
                   step="1"
                   value={nisab}
                   onChange={(e) => setCustomNisab(parsePositive(e.target.value))}
-                  className="w-full rounded-lg border border-[#D8D4C8] bg-white px-3 py-2 text-sm tabular-nums"
+                  className="w-full rounded-xl border border-emerald-950/12 bg-white px-3 py-2 text-sm tabular-nums focus:border-[#0B523C] focus:outline-none focus:ring-2 focus:ring-[#0B523C]/20"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#44524B]">
+                <label
+                  htmlFor={goldOverrideId}
+                  className="mb-1 block text-xs font-medium text-[#3C5046]"
+                >
                   {t.goldPriceLabel} (RM)
                 </label>
                 <input
+                  id={goldOverrideId}
                   type="number"
                   min="0"
                   step="0.01"
@@ -442,7 +462,7 @@ export default function App() {
                   onChange={(e) =>
                     setCustomGoldPrice(parsePositive(e.target.value))
                   }
-                  className="w-full rounded-lg border border-[#D8D4C8] bg-white px-3 py-2 text-sm tabular-nums"
+                  className="w-full rounded-xl border border-emerald-950/12 bg-white px-3 py-2 text-sm tabular-nums focus:border-[#0B523C] focus:outline-none focus:ring-2 focus:ring-[#0B523C]/20"
                 />
               </div>
               <button
@@ -451,7 +471,7 @@ export default function App() {
                   setCustomNisab(null)
                   setCustomGoldPrice(null)
                 }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#D8D4C8] bg-white px-3 py-2 text-xs font-semibold text-[#14201A] hover:bg-[#F1EFE8]"
+                className="btn-tactile inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-950/12 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F1F18] shadow-2xs hover:bg-[#EEF3F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B523C]/40"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 {t.resetRates}
@@ -463,8 +483,9 @@ export default function App() {
         <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
           <div className="no-print lg:col-span-7 space-y-4">
             <nav
-              className="grid grid-cols-2 sm:grid-cols-5 gap-2"
+              role="tablist"
               aria-label="Zakat categories"
+              className="grid grid-cols-2 gap-2 sm:grid-cols-5"
             >
               {tabs.map((tab) => {
                 const Icon = tab.icon
@@ -473,22 +494,26 @@ export default function App() {
                   <button
                     key={tab.id}
                     type="button"
+                    role="tab"
+                    aria-selected={active}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex flex-col items-start rounded-xl border p-3 text-left transition-all ${
+                    className={`btn-tactile flex flex-col items-start rounded-2xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B523C]/40 ${
                       active
-                        ? 'border-[#0B4F3A] bg-[#0B4F3A] text-white shadow-xs'
-                        : 'border-[#E3E0D6] bg-white text-[#14201A] hover:border-[#0B4F3A]/40'
+                        ? 'border-transparent bg-gradient-to-br from-[#0E6046] via-[#0A4533] to-[#062C20] text-white shadow-md shadow-emerald-950/20 ring-1 ring-inset ring-white/15'
+                        : 'border-emerald-950/10 bg-white/80 text-[#0F1F18] backdrop-blur-sm hover:border-[#0B523C]/30 hover:bg-white hover:shadow-xs'
                     }`}
                   >
                     <Icon
                       className={`h-4 w-4 mb-1.5 ${
-                        active ? 'text-[#F4E7C3]' : 'text-[#0B4F3A]'
+                        active ? 'text-[#F6E7C1]' : 'text-[#0B523C]'
                       }`}
                     />
-                    <span className="text-xs font-semibold">{tab.label}</span>
+                    <span className="text-xs font-semibold leading-tight">
+                      {tab.label}
+                    </span>
                     <span
                       className={`mt-0.5 text-[11px] tabular-nums ${
-                        active ? 'text-emerald-100' : 'text-[#55635C]'
+                        active ? 'text-emerald-100/90' : 'text-[#4B5E55]'
                       }`}
                     >
                       {formatRm(tab.amount)}
@@ -498,7 +523,10 @@ export default function App() {
               })}
             </nav>
 
-            <section className="rounded-2xl border border-[#E3E0D6] bg-white p-5 sm:p-6 shadow-xs">
+            <section
+              role="tabpanel"
+              className="apple-card rounded-[22px] p-5 sm:p-6"
+            >
               {activeTab === 'pendapatan' && (
                 <div className="space-y-5">
                   <div>
@@ -510,25 +538,31 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="inline-flex rounded-xl border border-[#D8D4C8] bg-[#F7F6F2] p-1 text-xs font-semibold">
+                  <div
+                    className="inline-flex rounded-full border border-emerald-950/10 bg-emerald-950/[0.04] p-1 text-xs font-semibold"
+                    role="group"
+                    aria-label="Income calculation method"
+                  >
                     <button
                       type="button"
+                      aria-pressed={incomeMethod === 'net'}
                       onClick={() => setIncomeMethod('net')}
-                      className={`rounded-lg px-3 py-2 transition-colors ${
+                      className={`btn-tactile rounded-full px-3.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B523C]/40 ${
                         incomeMethod === 'net'
-                          ? 'bg-white text-[#0B4F3A] shadow-2xs'
-                          : 'text-[#55635C]'
+                          ? 'bg-white text-[#093D2D] shadow-xs ring-1 ring-emerald-950/5'
+                          : 'text-[#4B5E55] hover:text-[#093D2D]'
                       }`}
                     >
                       {t.pendapatan.methodNet}
                     </button>
                     <button
                       type="button"
+                      aria-pressed={incomeMethod === 'gross'}
                       onClick={() => setIncomeMethod('gross')}
-                      className={`rounded-lg px-3 py-2 transition-colors ${
+                      className={`btn-tactile rounded-full px-3.5 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B523C]/40 ${
                         incomeMethod === 'gross'
-                          ? 'bg-white text-[#0B4F3A] shadow-2xs'
-                          : 'text-[#55635C]'
+                          ? 'bg-white text-[#093D2D] shadow-xs ring-1 ring-emerald-950/5'
+                          : 'text-[#4B5E55] hover:text-[#093D2D]'
                       }`}
                     >
                       {t.pendapatan.methodGross}
@@ -657,11 +691,15 @@ export default function App() {
                       label={t.emas.storedGrams}
                       value={goldStoredGrams}
                       onChange={setGoldStoredGrams}
+                      prefix=""
+                      suffix="g"
                     />
                     <Field
                       label={t.emas.wornGrams}
                       value={goldWornGrams}
                       onChange={setGoldWornGrams}
+                      prefix=""
+                      suffix="g"
                     />
                   </div>
                 </div>
@@ -711,20 +749,25 @@ export default function App() {
             </section>
           </div>
 
-          <aside className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-            <section className="rounded-2xl border border-[#0B4F3A]/20 bg-[#0B4F3A] p-6 text-white shadow-sm">
-              <div className="flex items-center justify-between text-xs text-emerald-100/90">
+          <aside
+            id="zakat-summary"
+            className="lg:col-span-5 lg:sticky lg:top-24 space-y-4 scroll-mt-24"
+          >
+            <section className="apple-hero-card emerald-scroll rounded-[24px] border border-white/10 p-6 text-white lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+              <div className="flex items-center justify-between text-xs text-emerald-100/85">
                 <span className="uppercase tracking-wider font-semibold">
                   {t.summary.title}
                 </span>
-                <span>{stateConfig.boardName}</span>
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-[#F6E7C1]">
+                  {stateConfig.boardName}
+                </span>
               </div>
 
-              <div className="mt-4">
+              <div className="mt-4" aria-live="polite">
                 <div className="text-xs text-emerald-100/80">
                   {t.summary.totalPayable}
                 </div>
-                <div className="mt-1 font-display text-4xl sm:text-5xl tabular-nums tracking-tight text-[#F4E7C3]">
+                <div className="mt-1 font-display text-4xl sm:text-5xl tabular-nums tracking-tight text-[#F6E7C1] drop-shadow-xs">
                   {formatRm(summary.totalAnnualZakatRm)}
                 </div>
                 <div className="mt-1.5 text-xs text-emerald-100/90 tabular-nums">
@@ -732,7 +775,7 @@ export default function App() {
                   <strong className="text-white">
                     {formatRm(summary.monthlyEquivalentRm)}
                   </strong>{' '}
-                  / bln
+                  {locale === 'ms' ? '/ bln' : '/ mo'}
                 </div>
               </div>
 
@@ -759,8 +802,9 @@ export default function App() {
               <div className="no-print mt-4 border-t border-white/15 pt-3">
                 <button
                   type="button"
+                  aria-expanded={showBreakdown}
                   onClick={() => setShowBreakdown((prev) => !prev)}
-                  className="flex w-full items-center justify-between text-xs font-medium text-emerald-100 hover:text-white"
+                  className="btn-tactile flex w-full items-center justify-between rounded-lg py-1 text-xs font-medium text-emerald-100 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6E7C1]/50"
                 >
                   <span>
                     {showBreakdown
@@ -768,7 +812,7 @@ export default function App() {
                       : t.summary.showBreakdownBtn}
                   </span>
                   <ChevronDown
-                    className={`h-4 w-4 transition-transform ${
+                    className={`h-4 w-4 transition-transform duration-200 ${
                       showBreakdown ? 'rotate-180' : ''
                     }`}
                   />
@@ -776,9 +820,9 @@ export default function App() {
               </div>
 
               {showBreakdown && (
-                <div className="mt-3 space-y-3 rounded-xl bg-white/10 p-3.5 text-xs">
+                <div className="mt-3 space-y-3 rounded-2xl border border-white/10 bg-black/20 p-3.5 text-xs backdrop-blur-sm">
                   <div className="border-b border-white/15 pb-2 text-[11px] text-emerald-100">
-                    <span className="font-semibold text-[#F4E7C3]">
+                    <span className="font-semibold text-[#F6E7C1]">
                       {t.summary.jurisdictionLabel}:
                     </span>{' '}
                     {stateConfig.boardName} (Nisab {formatRm(nisab)}, Uruf{' '}
@@ -809,7 +853,7 @@ export default function App() {
                           </li>
                         ))}
                       </ul>
-                      <div className="text-[11px] font-medium text-[#F4E7C3]">
+                      <div className="text-[11px] font-medium text-[#F6E7C1]">
                         {locale === 'ms'
                           ? res.trace.verdictMs
                           : res.trace.verdictEn}
@@ -823,7 +867,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
+                  className="btn-tactile inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/12 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6E7C1]/50"
                 >
                   <Printer className="h-4 w-4" />
                   {t.summary.printBtn}
@@ -832,7 +876,7 @@ export default function App() {
                   href={stateConfig.paymentPortalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F4E7C3] px-4 py-2.5 text-xs font-bold text-[#0B4F3A] hover:bg-[#EFE0B4] transition-colors"
+                  className="btn-tactile inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#FAF0D2] to-[#E6C87E] px-4 py-2.5 text-xs font-bold text-[#072B20] shadow-sm shadow-black/20 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                 >
                   {t.summary.payPortalBtn}
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -840,13 +884,13 @@ export default function App() {
               </div>
             </section>
 
-            <section className="rounded-2xl border border-[#E3E0D6] bg-white p-4 text-xs text-[#44524B] space-y-2">
-              <div className="font-semibold text-[#0B4F3A]">
+            <section className="apple-card rounded-[20px] p-4 text-xs text-[#3C5046] space-y-2">
+              <div className="font-semibold text-[#093D2D]">
                 {t.summary.lhdnTitle}
               </div>
               <p className="leading-relaxed">{t.summary.lhdnDesc}</p>
-              <div className="flex items-center gap-1.5 border-t border-[#EEECE4] pt-2 text-[11px] text-[#55635C]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#0B4F3A] shrink-0" />
+              <div className="flex items-center gap-1.5 border-t border-emerald-950/8 pt-2 text-[11px] text-[#4B5E55]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#0B523C] shrink-0" />
                 <span>{t.summary.privacyNote}</span>
               </div>
             </section>
@@ -854,38 +898,39 @@ export default function App() {
         </div>
 
         {/* Common Scenarios FAQ */}
-        <section className="no-print mt-8 rounded-2xl border border-[#E3E0D6] bg-white p-5 sm:p-6 shadow-xs">
+        <section className="apple-card no-print mt-8 rounded-[22px] p-5 sm:p-6">
           <div className="mb-4">
-            <h2 className="font-display text-2xl text-[#0B4F3A]">
+            <h2 className="font-display text-2xl text-[#093D2D]">
               {t.faq.title}
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[#55635C]">
+            <p className="mt-1 text-xs sm:text-sm text-[#4B5E55]">
               {t.faq.subtitle}
             </p>
           </div>
 
-          <div className="divide-y divide-[#EEECE4]">
+          <div className="divide-y divide-emerald-950/8">
             {t.faq.items.map((item, idx) => {
               const isOpen = openFaqIdx === idx
               return (
                 <div key={idx} className="py-3 first:pt-0 last:pb-0">
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-3 text-left text-sm font-semibold text-[#14201A] hover:text-[#0B4F3A]"
+                    className="btn-tactile flex w-full items-center justify-between gap-3 rounded-lg py-0.5 text-left text-sm font-semibold text-[#0F1F18] hover:text-[#0B523C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B523C]/40"
                   >
                     <span>{item.q}</span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#55635C] transition-transform ${
+                      className={`h-4 w-4 shrink-0 text-[#4B5E55] transition-transform duration-200 ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="mt-2.5 space-y-2 text-xs sm:text-sm leading-relaxed text-[#44524B]">
+                    <div className="mt-2.5 space-y-2 text-xs sm:text-sm leading-relaxed text-[#3C5046]">
                       <p>{item.a}</p>
-                      <p className="rounded-xl bg-[#F7F6F2] px-3.5 py-2.5 text-xs text-[#254035]">
-                        <strong className="text-[#0B4F3A]">
+                      <p className="rounded-xl border border-emerald-950/8 bg-gradient-to-r from-[#F4F8F6] to-[#F8F5EC] px-3.5 py-2.5 text-xs text-[#254035]">
+                        <strong className="text-[#093D2D]">
                           {t.faq.whyLabel}
                         </strong>{' '}
                         {item.why}
@@ -898,6 +943,26 @@ export default function App() {
           </div>
         </section>
       </main>
+
+      {/* Mobile Sticky Live Total Bar */}
+      <div className="no-print lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-[#083426]/92 px-4 py-3 text-white backdrop-blur-xl shadow-[0_-8px_24px_rgba(6,39,29,0.22)]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+          <div>
+            <div className="text-[10px] uppercase tracking-wider text-emerald-100/80">
+              {t.summary.totalPayable}
+            </div>
+            <div className="font-display text-2xl leading-none tabular-nums text-[#F6E7C1]">
+              {formatRm(summary.totalAnnualZakatRm)}
+            </div>
+          </div>
+          <a
+            href="#zakat-summary"
+            className="btn-tactile inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-[#FAF0D2] to-[#E6C87E] px-4 py-2 text-xs font-bold text-[#072B20] shadow-xs"
+          >
+            {locale === 'ms' ? 'Lihat Ringkasan' : 'View Summary'}
+          </a>
+        </div>
+      </div>
     </div>
   )
 }
@@ -907,28 +972,57 @@ function Field({
   hint,
   value,
   onChange,
+  prefix = 'RM',
+  suffix,
 }: {
   label: string
   hint?: string
   value: string
   onChange: (val: string) => void
+  prefix?: string
+  suffix?: string
 }) {
+  const inputId = useId()
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-medium text-[#44524B]">
+      <label
+        htmlFor={inputId}
+        className="mb-1.5 block text-xs font-medium text-[#3C5046]"
+      >
         {label}
       </label>
-      <input
-        type="number"
-        min="0"
-        step="any"
-        inputMode="decimal"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-xl border border-[#D8D4C8] bg-[#FAF9F6] px-3.5 py-2.5 text-sm font-medium tabular-nums text-[#14201A] focus:border-[#0B4F3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B4F3A]/20"
-      />
+      <div className="relative flex items-center">
+        {prefix && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3.5 text-xs font-semibold text-[#5A6E64]"
+          >
+            {prefix}
+          </span>
+        )}
+        <input
+          id={inputId}
+          type="number"
+          min="0"
+          step="any"
+          inputMode="decimal"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={`w-full rounded-xl border border-emerald-950/12 bg-white/90 py-2.5 text-sm font-medium tabular-nums text-[#0F1F18] shadow-2xs transition-all hover:border-[#0B523C]/35 focus:border-[#0B523C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B523C]/20 ${
+            prefix ? 'pl-10' : 'pl-3.5'
+          } ${suffix ? 'pr-9' : 'pr-3.5'}`}
+        />
+        {suffix && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3.5 text-xs font-semibold text-[#5A6E64]"
+          >
+            {suffix}
+          </span>
+        )}
+      </div>
       {hint && (
-        <p className="mt-1 text-[11px] leading-snug text-[#55635C]">{hint}</p>
+        <p className="mt-1 text-[11px] leading-snug text-[#4B5E55]">{hint}</p>
       )}
     </div>
   )

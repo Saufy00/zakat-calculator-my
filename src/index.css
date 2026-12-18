@@ -1,8 +1,37 @@
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    --emerald-deep: #072b20;
+    --emerald-primary: #0b523c;
+    --emerald-bright: #10b981;
+    --gold-champagne: #f6e7c1;
+    --gold-warm: #d4af37;
+    --ink-primary: #0f1f18;
+    --ink-secondary: #4b5e55;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    color: var(--ink-primary);
+    background-color: #f4f7f5;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(16, 185, 129, 0.11), transparent 60%),
+      radial-gradient(ellipse 65% 45% at 90% 0%, rgba(212, 175, 55, 0.11), transparent 55%),
+      linear-gradient(180deg, #f7faf8 0%, #eff4f1 50%, #f6f4ee 100%);
+    background-attachment: fixed;
+    caret-color: var(--emerald-primary);
+  }
+
+  ::selection {
+    background-color: rgba(11, 82, 60, 0.18);
+    color: #072b20;
   }
 
   .font-display {
@@ -13,6 +42,77 @@
 /* Tabular numbers for financial clarity */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Apple-grade tactile button physics */
+.btn-tactile {
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease;
+  will-change: transform;
+}
+
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Frosted elevated Apple card surface */
+.apple-card {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(11, 82, 60, 0.09);
+  box-shadow:
+    0 1px 2px rgba(7, 43, 32, 0.04),
+    0 12px 32px -8px rgba(7, 43, 32, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Hero Apple Card emerald + subtle champagne specular sheen */
+.apple-hero-card {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(246, 231, 193, 0.18), transparent 42%),
+    radial-gradient(circle at 12% 95%, rgba(16, 185, 129, 0.22), transparent 48%),
+    linear-gradient(145deg, #0c5941 0%, #093d2d 52%, #06271d 100%);
+  box-shadow:
+    0 20px 44px -12px rgba(6, 39, 29, 0.42),
+    0 4px 12px -2px rgba(6, 39, 29, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Subtle themed scrollbars */
+.emerald-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.emerald-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.emerald-scroll::-webkit-scrollbar-thumb {
+  background: rgba(246, 231, 193, 0.25);
+  border-radius: 9999px;
+}
+
+.emerald-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(246, 231, 193, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-tactile,
+  .btn-tactile:hover:not(:disabled),
+  .btn-tactile:active:not(:disabled) {
+    transition: none;
+    transform: none;
+  }
 }
 
 @media print {
