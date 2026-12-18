@@ -98,13 +98,26 @@ describe('Zakat Emas', () => {
     expect(res.zakatPayableRm).toBe(1709.48)
   })
 
-  it('taxes all worn gold when state Uruf is 0 (e.g. Kelantan)', () => {
+  it('taxes all worn gold when Uruf is 0', () => {
     const res = calculateEmas(
       { storedGrams: 0, wornGrams: 10 },
       { ...SELANGOR_RATES, urufGrams: 0, goldPricePerGramRm: 400 },
     )
     expect(res.excessWornGrams).toBe(10)
     expect(res.wornZakatRm).toBe(100)
+  })
+})
+
+describe('Worn gold method per state', () => {
+  it('taxes the full weight once Uruf is passed when the method is whole', () => {
+    const rates: RateContext = {
+      nisabRm: 33996,
+      goldPricePerGramRm: 400,
+      urufGrams: 800,
+      urufMethod: 'whole',
+    }
+    expect(calculateEmas({ storedGrams: 0, wornGrams: 900 }, rates).zakatPayableRm).toBe(9000)
+    expect(calculateEmas({ storedGrams: 0, wornGrams: 800 }, rates).zakatPayableRm).toBe(0)
   })
 })
 

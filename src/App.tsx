@@ -150,13 +150,13 @@ export default function App() {
   const summaryRef = useRef<HTMLElement | null>(null)
   const calculatorRef = useRef<HTMLDivElement | null>(null)
   const [liveRates, setLiveRates] = useState<LiveRatesResponse | null>(null)
-  const [useLiveGold, setUseLiveGold] = useState(true)
+  const [useLiveGold, setUseLiveGold] = useState(false)
 
   const stateConfig =
     MALAYSIA_STATES.find((s) => s.id === stateId) ?? MALAYSIA_STATES[0]
 
-  const [customNisab, setCustomNisab] = useState<number | null>(null)
-  const [customGoldPrice, setCustomGoldPrice] = useState<number | null>(null)
+  const [customNisab, setCustomNisab] = useState<string | null>(null)
+  const [customGoldPrice, setCustomGoldPrice] = useState<string | null>(null)
 
   const finish =
     CARD_FINISHES.find((f) => f.id === finishId) ?? CARD_FINISHES[0]
@@ -190,41 +190,41 @@ export default function App() {
   }, [])
 
   const isLiveActive = Boolean(liveRates && liveRates.source === 'live' && useLiveGold)
-  const nisab =
-    customNisab ??
-    (isLiveActive && liveRates ? liveRates.derivedNisabRm : stateConfig.nisabRm)
-  const goldPrice =
-    customGoldPrice ??
-    (isLiveActive && liveRates
+  const defaultNisab =
+    isLiveActive && liveRates ? liveRates.derivedNisabRm : stateConfig.nisabRm
+  const defaultGoldPrice =
+    isLiveActive && liveRates
       ? liveRates.goldPricePerGramRm
-      : stateConfig.goldPricePerGramRm)
+      : stateConfig.goldPricePerGramRm
+  // A blank or zero override falls back to the default: a nisab of 0 would
+  // make every ringgit zakatable.
+  const nisab = parsePositive(customNisab ?? '') || defaultNisab
+  const goldPrice = parsePositive(customGoldPrice ?? '') || defaultGoldPrice
 
   const [incomeMethod, setIncomeMethod] = useState<'net' | 'gross'>('net')
-  const [annualSalary, setAnnualSalary] = useState('72000')
-  const [bonusOther, setBonusOther] = useState('6000')
-  const [deductionSelf, setDeductionSelf] = useState(
-    String(stateConfig.haddulKifayah.self),
-  )
-  const [deductionSpouse, setDeductionSpouse] = useState('5000')
-  const [deductionChildren, setDeductionChildren] = useState('4000')
-  const [deductionParents, setDeductionParents] = useState('3600')
-  const [deductionEpf, setDeductionEpf] = useState('7920')
-  const [deductionTh, setDeductionTh] = useState('1200')
+  const [annualSalary, setAnnualSalary] = useState('')
+  const [bonusOther, setBonusOther] = useState('')
+  const [deductionSelf, setDeductionSelf] = useState('')
+  const [deductionSpouse, setDeductionSpouse] = useState('')
+  const [deductionChildren, setDeductionChildren] = useState('')
+  const [deductionParents, setDeductionParents] = useState('')
+  const [deductionEpf, setDeductionEpf] = useState('')
+  const [deductionTh, setDeductionTh] = useState('')
 
-  const [savingsBalance, setSavingsBalance] = useState('45000')
-  const [eWalletsBalance, setEWalletsBalance] = useState('0')
-  const [asbBalance, setAsbBalance] = useState('0')
-  const [tabungHajiBalance, setTabungHajiBalance] = useState('0')
+  const [savingsBalance, setSavingsBalance] = useState('')
+  const [eWalletsBalance, setEWalletsBalance] = useState('')
+  const [asbBalance, setAsbBalance] = useState('')
+  const [tabungHajiBalance, setTabungHajiBalance] = useState('')
   const [tabungHajiPaid, setTabungHajiPaid] = useState(true)
-  const [savingsInterest, setSavingsInterest] = useState('0')
+  const [savingsInterest, setSavingsInterest] = useState('')
 
-  const [goldStoredGrams, setGoldStoredGrams] = useState('0')
-  const [goldWornGrams, setGoldWornGrams] = useState('0')
+  const [goldStoredGrams, setGoldStoredGrams] = useState('')
+  const [goldWornGrams, setGoldWornGrams] = useState('')
 
-  const [kwspWithdrawal, setKwspWithdrawal] = useState('0')
-  const [kwspAccount3, setKwspAccount3] = useState('0')
+  const [kwspWithdrawal, setKwspWithdrawal] = useState('')
+  const [kwspAccount3, setKwspAccount3] = useState('')
 
-  const [cryptoValue, setCryptoValue] = useState('0')
+  const [cryptoValue, setCryptoValue] = useState('')
 
   const t = COPY[locale]
 
@@ -270,6 +270,7 @@ export default function App() {
           nisabRm: nisab,
           goldPricePerGramRm: goldPrice,
           urufGrams: stateConfig.urufGrams,
+          urufMethod: stateConfig.urufMethod,
         },
       ),
     [
@@ -291,17 +292,29 @@ export default function App() {
       nisab,
       goldPrice,
       stateConfig.urufGrams,
+      stateConfig.urufMethod,
     ],
   )
+
+  const hasAmount = (...values: string[]) =>
+    values.some((value) => parsePositive(value) > 0)
+  const entered: Record<TabId, boolean> = {
+    pendapatan: hasAmount(annualSalary, bonusOther),
+    simpanan: hasAmount(
+      savingsBalance,
+      eWalletsBalance,
+      asbBalance,
+      tabungHajiBalance,
+    ),
+    emas: hasAmount(goldStoredGrams, goldWornGrams),
+    kwsp: hasAmount(kwspWithdrawal, kwspAccount3),
+    crypto: hasAmount(cryptoValue),
+  }
 
   const handleStateChange = (newStateId: string) => {
     setStateId(newStateId)
     setCustomNisab(null)
     setCustomGoldPrice(null)
-    const next = MALAYSIA_STATES.find((s) => s.id === newStateId)
-    if (next) {
-      setDeductionSelf(String(next.haddulKifayah.self))
-    }
   }
 
   const handleToggleBreakdown = () => {
@@ -325,7 +338,9 @@ export default function App() {
       `${t.tabs.kwsp}: ${formatRm(summary.kwsp.zakatPayableRm)}`,
       `${t.tabs.crypto}: ${formatRm(summary.crypto.zakatPayableRm)}`,
       `---`,
-      `${t.summary.totalPayable}: ${formatRm(summary.totalAnnualZakatRm)} (${formatRm(summary.monthlyEquivalentRm)}/bln)`,
+      `${t.summary.totalPayable}: ${formatRm(summary.totalAnnualZakatRm)} (${formatRm(summary.monthlyEquivalentRm)}${locale === 'ms' ? '/bln' : '/mo'})`,
+      `---`,
+      t.summary.disclaimer,
     ].join('\n')
 
     try {
@@ -559,7 +574,9 @@ export default function App() {
               {isLiveActive && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#093D2D]">
                   <Radio className="h-3 w-3 text-emerald-600" />
-                  {locale === 'ms' ? 'Emas 85g Langsung' : 'Live 85g Gold'}
+                  {locale === 'ms'
+                    ? 'Nilai emas semasa, bukan nisab rasmi negeri'
+                    : "Live gold value, not your state's official nisab"}
                 </span>
               )}
               <span>
@@ -589,11 +606,11 @@ export default function App() {
                 >
                   {useLiveGold
                     ? locale === 'ms'
-                      ? 'Guna kadar tetap negeri'
-                      : 'Use state fixed rate'
+                      ? 'Guna nisab negeri'
+                      : 'Use state nisab'
                     : locale === 'ms'
-                      ? 'Guna kadar emas langsung'
-                      : 'Use live gold rate'}
+                      ? 'Guna harga emas semasa'
+                      : 'Use live gold price'}
                 </button>
               )}
               <button
@@ -622,8 +639,9 @@ export default function App() {
                   type="number"
                   min="0"
                   step="1"
-                  value={nisab}
-                  onChange={(e) => setCustomNisab(parsePositive(e.target.value))}
+                  value={customNisab ?? String(defaultNisab)}
+                  placeholder={String(defaultNisab)}
+                  onChange={(e) => setCustomNisab(e.target.value)}
                   className="w-full rounded-xl border border-emerald-950/12 bg-white px-3 py-2 text-sm tabular-nums focus:border-[#0B523C] focus:outline-none focus:ring-2 focus:ring-[#0B523C]/20"
                 />
               </div>
@@ -639,10 +657,9 @@ export default function App() {
                   type="number"
                   min="0"
                   step="0.01"
-                  value={goldPrice}
-                  onChange={(e) =>
-                    setCustomGoldPrice(parsePositive(e.target.value))
-                  }
+                  value={customGoldPrice ?? String(defaultGoldPrice)}
+                  placeholder={String(defaultGoldPrice)}
+                  onChange={(e) => setCustomGoldPrice(e.target.value)}
                   className="w-full rounded-xl border border-emerald-950/12 bg-white px-3 py-2 text-sm tabular-nums focus:border-[#0B523C] focus:outline-none focus:ring-2 focus:ring-[#0B523C]/20"
                 />
               </div>
@@ -780,6 +797,9 @@ export default function App() {
                       <h3 className="text-xs font-semibold uppercase tracking-wider text-[#55635C]">
                         {t.pendapatan.deductionsHeading}
                       </h3>
+                      <p className="text-xs leading-relaxed text-[#4B5E55]">
+                        {t.pendapatan.deductionsHint}
+                      </p>
                       <div className="grid gap-3.5 sm:grid-cols-2">
                         <Field
                           label={t.pendapatan.self}
@@ -1009,7 +1029,9 @@ export default function App() {
                         formatRm(item.amount)
                       ) : (
                         <span className="text-xs font-normal text-emerald-200/70">
-                          {t.summary.belowNisab}
+                          {entered[item.id]
+                            ? t.summary.belowNisab
+                            : t.summary.notEntered}
                         </span>
                       )}
                     </dd>
@@ -1132,6 +1154,12 @@ export default function App() {
               <div className="flex items-center gap-1.5 border-t border-emerald-950/8 pt-2 text-[11px] text-[#4B5E55]">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#0B523C] shrink-0" />
                 <span>{t.summary.privacyNote}</span>
+              </div>
+              <div className="border-t border-emerald-950/8 pt-2 leading-relaxed">
+                <strong className="text-[#093D2D]">
+                  {t.summary.disclaimerTitle}:
+                </strong>{' '}
+                {t.summary.disclaimer}
               </div>
             </section>
           </aside>
@@ -1274,6 +1302,7 @@ function Field({
           step="any"
           inputMode="decimal"
           value={value}
+          placeholder="0"
           onChange={(e) => onChange(e.target.value)}
           className={`w-full rounded-xl border border-emerald-950/12 bg-white/90 py-2.5 text-sm font-medium tabular-nums text-[#0F1F18] shadow-2xs transition-all hover:border-[#0B523C]/35 focus:border-[#0B523C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B523C]/20 ${
             prefix ? 'pl-10' : 'pl-3.5'

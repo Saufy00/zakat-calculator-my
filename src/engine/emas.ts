@@ -24,8 +24,11 @@ export function calculateEmas(input: EmasInput, rates: RateContext): EmasResult 
   const excessWornGrams = roundRm(
     uruf > 0 ? Math.max(0, wornGrams - uruf) : wornGrams,
   )
-  const wornValue = excessWornGrams > 0 ? excessWornGrams * goldPrice : 0
-  const wornZakatRm = excessWornGrams > 0 ? roundRm(wornValue * ZAKAT_RATE) : 0
+  const isWhole = rates.urufMethod === 'whole'
+  const taxableWornGrams =
+    excessWornGrams > 0 ? (isWhole ? wornGrams : excessWornGrams) : 0
+  const wornValue = taxableWornGrams * goldPrice
+  const wornZakatRm = roundRm(wornValue * ZAKAT_RATE)
 
   const taxableAmountRm = roundRm(storedValue + wornValue)
   const zakatPayableRm = roundRm(storedZakatRm + wornZakatRm)
@@ -38,6 +41,7 @@ export function calculateEmas(input: EmasInput, rates: RateContext): EmasResult 
     storedZakatRm,
     wornZakatRm,
     excessWornGrams,
+    taxableWornGrams,
     trace: {
       ruleMs: `Emas disimpan ≥ 85g · Emas dipakai > Uruf ${uruf}g · ${fmt(goldPrice)}/g`,
       ruleEn: `Stored gold ≥ 85g · Worn gold > Uruf ${uruf}g · ${fmt(goldPrice)}/g`,
@@ -48,8 +52,12 @@ export function calculateEmas(input: EmasInput, rates: RateContext): EmasResult 
           value: fmt(storedZakatRm),
         },
         {
-          labelMs: `Emas dipakai (${wornGrams}g − Uruf ${uruf}g = ${excessWornGrams}g lebihan)`,
-          labelEn: `Worn gold (${wornGrams}g − Uruf ${uruf}g = ${excessWornGrams}g excess)`,
+          labelMs: isWhole
+            ? `Emas dipakai (${wornGrams}g, Uruf ${uruf}g; ${taxableWornGrams}g dikenakan zakat)`
+            : `Emas dipakai (${wornGrams}g − Uruf ${uruf}g = ${excessWornGrams}g lebihan)`,
+          labelEn: isWhole
+            ? `Worn gold (${wornGrams}g, Uruf ${uruf}g; ${taxableWornGrams}g zakatable)`
+            : `Worn gold (${wornGrams}g − Uruf ${uruf}g = ${excessWornGrams}g excess)`,
           value: fmt(wornZakatRm),
         },
       ],

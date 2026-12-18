@@ -47,6 +47,7 @@ export interface EmasResult extends ZakatCategoryResult {
   storedZakatRm: number
   wornZakatRm: number
   excessWornGrams: number
+  taxableWornGrams: number
 }
 
 export interface KwspInput {
@@ -58,10 +59,14 @@ export interface CryptoInput {
   marketValueRm: number
 }
 
+/** 'excess': zakat on weight above uruf. 'whole': on the full weight once uruf is passed. */
+export type UrufMethod = 'excess' | 'whole'
+
 export interface RateContext {
   nisabRm: number
   goldPricePerGramRm: number
   urufGrams: number
+  urufMethod?: UrufMethod
 }
 
 export interface ZakatSummary {

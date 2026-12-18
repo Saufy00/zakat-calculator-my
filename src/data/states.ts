@@ -1,3 +1,5 @@
+import type { UrufMethod } from '../engine/types'
+
 export interface HaddulKifayahDefaults {
   self: number
   spouse: number
@@ -15,6 +17,8 @@ export interface StateZakatConfig {
   nisabRm: number
   goldPricePerGramRm: number
   urufGrams: number
+  /** Defaults to 'excess' when omitted. */
+  urufMethod?: UrufMethod
   haddulKifayah: HaddulKifayahDefaults
   lastUpdated: string
   sourceUrl: string
@@ -58,7 +62,10 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     boardName: 'PPZ-MAIWP',
     nisabRm: 33996,
     goldPricePerGramRm: 399.95,
-    urufGrams: 200,
+    // Uruf 800g, charged on the full weight (PPZ-MAIWP 900g worked example):
+    // https://www.zakat.com.my/info-zakat/jenis-jenis-zakat/zakat-emas/
+    urufGrams: 800,
+    urufMethod: 'whole',
     haddulKifayah: {
       self: 12000,
       spouse: 5000,
@@ -67,7 +74,7 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
       childUnder7: 1800,
       parentSupport: 3600,
     },
-    lastUpdated: '2026-01-15',
+    lastUpdated: '2026-12-18',
     sourceUrl: 'https://www.zakat.com.my/',
     paymentPortalUrl: 'https://www.zakat.com.my/',
   },
@@ -128,11 +135,14 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nameMs: 'Kelantan',
     nameEn: 'Kelantan',
     boardName: 'Majlis Agama Islam Kelantan (MAIK)',
-    nisabRm: 29300,
-    goldPricePerGramRm: 344.71,
-    urufGrams: 0,
+    // Nisab 2026 from the MAIK homepage; gold price is nisab / 85g.
+    nisabRm: 37401,
+    goldPricePerGramRm: 440.01,
+    // Uruf 600g:
+    // https://www.e-maik.my/v2/index.php/en/arkib/koleksi-berita/zakat-emas-perhiasan-sering-dianggap-remeh
+    urufGrams: 600,
     haddulKifayah: DEFAULT_HK,
-    lastUpdated: '2026-01-15',
+    lastUpdated: '2026-12-18',
     sourceUrl: 'https://www.e-maik.my/',
     paymentPortalUrl: 'https://www.e-maik.my/',
   },
