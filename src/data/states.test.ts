@@ -21,11 +21,20 @@ describe('MALAYSIA_STATES rate integrity guardrails', () => {
     }
   })
 
-  it('matches verified 2026 official Uruf rates for Selangor, WP, Johor, and Penang', () => {
+  it('matches verified 2026 official Uruf rates across audited states', () => {
     const byId = Object.fromEntries(MALAYSIA_STATES.map((s) => [s.id, s]))
     expect(byId.selangor.urufGrams).toBe(800)
     expect(byId.wp.urufGrams).toBe(800)
     expect(byId.johor.urufGrams).toBe(425)
     expect(byId.penang.urufGrams).toBe(250)
+    expect(byId.kedah.urufGrams).toBe(200)
+    expect(byId.kelantan.urufGrams).toBe(600)
+    expect(byId.terengganu.urufGrams).toBe(850)
+    expect(byId.pahang.urufGrams).toBe(500)
+    expect(byId['negeri-sembilan'].urufGrams).toBe(200)
+    expect(byId.melaka.urufGrams).toBe(180)
+    expect(byId.perlis.urufGrams).toBe(85)
+    expect(byId.sabah.urufGrams).toBe(152)
+    expect(byId.sarawak.urufGrams).toBe(90)
   })
 })
