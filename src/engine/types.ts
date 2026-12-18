@@ -1,10 +1,25 @@
 export const ZAKAT_RATE = 0.025
 export const GOLD_NISAB_GRAMS = 85
 
+export interface TraceStep {
+  labelMs: string
+  labelEn: string
+  value: string
+}
+
+export interface CalculationTrace {
+  ruleMs: string
+  ruleEn: string
+  steps: TraceStep[]
+  verdictMs: string
+  verdictEn: string
+}
+
 export interface ZakatCategoryResult {
   taxableAmountRm: number
   isEligible: boolean
   zakatPayableRm: number
+  trace: CalculationTrace
 }
 
 export interface PendapatanInput {

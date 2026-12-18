@@ -71,6 +71,9 @@ export const COPY = {
       lhdnDesc: 'Bayaran zakat layak mendapat rebat cukai pendapatan penuh di bawah Seksyen 6A(3), Akta Cukai Pendapatan 1967.',
       printBtn: 'Cetak / Simpan PDF',
       payPortalBtn: 'Bayar di Portal Rasmi',
+      showBreakdownBtn: 'Lihat sebab & cara kira (mengikut negeri)',
+      hideBreakdownBtn: 'Sembunyikan cara kira',
+      jurisdictionLabel: 'Peraturan Negeri Digunakan',
       privacyNote: '100% kiraan di pelayar anda. Tiada data kewangan dihantar ke pelayan.',
     },
     faq: {
@@ -176,6 +179,9 @@ export const COPY = {
       lhdnDesc: 'Zakat payments qualify for a ringgit-for-ringgit income tax rebate under Section 6A(3), Income Tax Act 1967.',
       printBtn: 'Print / Save PDF',
       payPortalBtn: 'Pay at Official Portal',
+      showBreakdownBtn: 'See "why" & step-by-step calculation',
+      hideBreakdownBtn: 'Hide step-by-step calculation',
+      jurisdictionLabel: 'State Jurisdiction Applied',
       privacyNote: '100% calculated in your browser. No financial data ever leaves your device.',
     },
     faq: {

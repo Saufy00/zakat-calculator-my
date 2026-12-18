@@ -50,6 +50,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('pendapatan')
   const [showOverride, setShowOverride] = useState(false)
   const [showGuide, setShowGuide] = useState(true)
+  const [showBreakdown, setShowBreakdown] = useState(true)
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0)
   const [liveRates, setLiveRates] = useState<LiveRatesResponse | null>(null)
   const [useLiveGold, setUseLiveGold] = useState(true)
@@ -677,7 +678,69 @@ export default function App() {
                 ))}
               </dl>
 
-              <div className="no-print mt-6 grid gap-2.5 sm:grid-cols-2">
+              <div className="no-print mt-4 border-t border-white/15 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setShowBreakdown((prev) => !prev)}
+                  className="flex w-full items-center justify-between text-xs font-medium text-emerald-100 hover:text-white"
+                >
+                  <span>
+                    {showBreakdown
+                      ? t.summary.hideBreakdownBtn
+                      : t.summary.showBreakdownBtn}
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${
+                      showBreakdown ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {showBreakdown && (
+                <div className="mt-3 space-y-3 rounded-xl bg-white/10 p-3.5 text-xs">
+                  <div className="border-b border-white/15 pb-2 text-[11px] text-emerald-100">
+                    <span className="font-semibold text-[#F4E7C3]">
+                      {t.summary.jurisdictionLabel}:
+                    </span>{' '}
+                    {stateConfig.boardName} (Nisab {formatRm(nisab)}, Uruf{' '}
+                    {stateConfig.urufGrams}g)
+                  </div>
+
+                  {[
+                    { key: 'pendapatan', label: t.tabs.pendapatan, res: summary.pendapatan },
+                    { key: 'simpanan', label: t.tabs.simpanan, res: summary.simpanan },
+                    { key: 'emas', label: t.tabs.emas, res: summary.emas },
+                    { key: 'kwsp', label: t.tabs.kwsp, res: summary.kwsp },
+                  ].map(({ key, label, res }) => (
+                    <div key={key} className="space-y-1">
+                      <div className="font-semibold text-white">{label}</div>
+                      <div className="text-[11px] text-emerald-100/80">
+                        {locale === 'ms' ? res.trace.ruleMs : res.trace.ruleEn}
+                      </div>
+                      <ul className="space-y-0.5 text-[11px] text-emerald-50/90">
+                        {res.trace.steps.map((step, i) => (
+                          <li key={i} className="flex justify-between gap-2">
+                            <span>
+                              {locale === 'ms' ? step.labelMs : step.labelEn}
+                            </span>
+                            <span className="tabular-nums font-medium">
+                              {step.value}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="text-[11px] font-medium text-[#F4E7C3]">
+                        {locale === 'ms'
+                          ? res.trace.verdictMs
+                          : res.trace.verdictEn}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="no-print mt-5 grid gap-2.5 sm:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => window.print()}

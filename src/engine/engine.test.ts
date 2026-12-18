@@ -140,5 +140,7 @@ describe('Zakat Summary', () => {
     // 1500 + 1000 = 2500 -> monthly 208.33
     expect(summary.totalAnnualZakatRm).toBe(2500)
     expect(summary.monthlyEquivalentRm).toBe(208.33)
+    expect(summary.pendapatan.trace.verdictEn).toContain('× 2.5%')
+    expect(summary.emas.trace.verdictEn).toContain('RM0.00')
   })
 })
