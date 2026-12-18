@@ -20,6 +20,82 @@ import { calculateSummary } from './engine/summary'
 import { fetchLiveRates, type LiveRatesResponse } from './services/ratesClient'
 
 type TabId = 'pendapatan' | 'simpanan' | 'emas' | 'kwsp' | 'crypto'
+type CardFinishId = 'emerald' | 'sapphire' | 'dusk' | 'obsidian'
+
+interface CardFinish {
+  id: CardFinishId
+  label: string
+  swatch: string
+  cardGradient: string
+  tabGradient: string
+  accentText: string
+  ctaBg: string
+  ctaText: string
+}
+
+const CARD_FINISHES: CardFinish[] = [
+  {
+    id: 'emerald',
+    label: 'Satin Emerald',
+    swatch: 'linear-gradient(135deg, #106347 0%, #093526 100%)',
+    cardGradient:
+      'linear-gradient(118deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 44%), linear-gradient(140deg, #0F513B 0%, #093526 54%, #0A3834 100%)',
+    tabGradient: 'linear-gradient(135deg, #0F513B 0%, #082E22 100%)',
+    accentText: '#EDE0B8',
+    ctaBg: '#EDE0B8',
+    ctaText: '#07261C',
+  },
+  {
+    id: 'sapphire',
+    label: 'Midnight Sapphire',
+    swatch: 'linear-gradient(135deg, #2563EB 0%, #172554 100%)',
+    cardGradient:
+      'linear-gradient(118deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0) 44%), linear-gradient(140deg, #1D4ED8 0%, #1E3A8A 48%, #0F172A 100%)',
+    tabGradient: 'linear-gradient(135deg, #1D4ED8 0%, #172554 100%)',
+    accentText: '#DBEAFE',
+    ctaBg: '#E0F2FE',
+    ctaText: '#0F172A',
+  },
+  {
+    id: 'dusk',
+    label: 'Twilight Dusk',
+    swatch: 'linear-gradient(135deg, #B45309 0%, #581C3C 100%)',
+    cardGradient:
+      'linear-gradient(118deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 44%), linear-gradient(140deg, #9A3412 0%, #6B2145 52%, #2B1024 100%)',
+    tabGradient: 'linear-gradient(135deg, #9A3412 0%, #581C3C 100%)',
+    accentText: '#FDE6D8',
+    ctaBg: '#FDE6D8',
+    ctaText: '#2B1024',
+  },
+  {
+    id: 'obsidian',
+    label: 'Obsidian Titanium',
+    swatch: 'linear-gradient(135deg, #3F3F46 0%, #09090B 100%)',
+    cardGradient:
+      'linear-gradient(118deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 42%), linear-gradient(140deg, #2E2E33 0%, #18181B 54%, #09090B 100%)',
+    tabGradient: 'linear-gradient(135deg, #27272A 0%, #09090B 100%)',
+    accentText: '#F4F4F5',
+    ctaBg: '#F4F4F5',
+    ctaText: '#09090B',
+  },
+]
+
+function getInitialFinish(): CardFinishId {
+  try {
+    const saved = window.localStorage.getItem('zakat_card_finish')
+    if (
+      saved === 'emerald' ||
+      saved === 'sapphire' ||
+      saved === 'dusk' ||
+      saved === 'obsidian'
+    ) {
+      return saved
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'emerald'
+}
 
 function formatRm(value: number): string {
   return new Intl.NumberFormat('ms-MY', {
@@ -47,6 +123,7 @@ function getInitialLocale(): Locale {
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>(getInitialLocale)
+  const [finishId, setFinishId] = useState<CardFinishId>(getInitialFinish)
   const [stateId, setStateId] = useState<string>('selangor')
   const [activeTab, setActiveTab] = useState<TabId>('pendapatan')
   const [showOverride, setShowOverride] = useState(false)
@@ -63,6 +140,17 @@ export default function App() {
 
   const [customNisab, setCustomNisab] = useState<number | null>(null)
   const [customGoldPrice, setCustomGoldPrice] = useState<number | null>(null)
+
+  const finish =
+    CARD_FINISHES.find((f) => f.id === finishId) ?? CARD_FINISHES[0]
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('zakat_card_finish', finishId)
+    } catch {
+      // ignore storage errors
+    }
+  }, [finishId])
 
   useEffect(() => {
     try {
@@ -237,7 +325,13 @@ export default function App() {
       <header className="no-print sticky top-0 z-20 border-b border-emerald-950/8 bg-white/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F513B] to-[#082E22] text-[#EDE0B8] font-display text-2xl shadow-xs ring-1 ring-inset ring-white/12">
+            <div
+              className="flex h-10 w-10 items-center justify-center rounded-xl font-display text-2xl shadow-xs ring-1 ring-inset ring-white/15 transition-all duration-300"
+              style={{
+                background: finish.tabGradient,
+                color: finish.accentText,
+              }}
+            >
               Z
             </div>
             <div>
@@ -497,16 +591,20 @@ export default function App() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveTab(tab.id)}
+                    style={
+                      active ? { background: finish.tabGradient } : undefined
+                    }
                     className={`btn-tactile flex flex-col items-start rounded-2xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B523C]/40 ${
                       active
-                        ? 'border-transparent bg-gradient-to-br from-[#0F513B] to-[#082E22] text-white shadow-sm ring-1 ring-inset ring-white/12'
+                        ? 'border-transparent text-white shadow-sm ring-1 ring-inset ring-white/15'
                         : 'border-emerald-950/8 bg-white text-[#141816] hover:border-emerald-950/20 hover:bg-[#FAF9F6]'
                     }`}
                   >
                     <Icon
                       className={`h-4 w-4 mb-1.5 ${
-                        active ? 'text-[#F6E7C1]' : 'text-[#0B523C]'
+                        active ? '' : 'text-[#0B523C]'
                       }`}
+                      style={active ? { color: finish.accentText } : undefined}
                     />
                     <span className="text-xs font-semibold leading-tight">
                       {tab.label}
@@ -753,21 +851,45 @@ export default function App() {
             id="zakat-summary"
             className="lg:col-span-5 lg:sticky lg:top-24 space-y-4 scroll-mt-24"
           >
-            <section className="apple-hero-card emerald-scroll rounded-[24px] border border-white/10 p-6 text-white lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
-              <div className="flex items-center justify-between text-xs text-emerald-100/85">
+            <section
+              className="apple-hero-card emerald-scroll rounded-[24px] border border-white/10 p-6 text-white transition-all duration-300 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
+              style={{ background: finish.cardGradient }}
+            >
+              <div className="flex items-center justify-between gap-2 text-xs text-white/80">
                 <span className="uppercase tracking-wider font-semibold">
                   {t.summary.title}
                 </span>
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-[#F6E7C1]">
-                  {stateConfig.boardName}
-                </span>
+                <div className="no-print flex items-center gap-1.5" role="group" aria-label="Card finish">
+                  {CARD_FINISHES.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      title={item.label}
+                      aria-label={item.label}
+                      aria-pressed={finishId === item.id}
+                      onClick={() => setFinishId(item.id)}
+                      style={{ background: item.swatch }}
+                      className={`btn-tactile h-4 w-4 rounded-full ring-1 ring-white/30 ${
+                        finishId === item.id
+                          ? 'ring-2 ring-white ring-offset-2 ring-offset-black/30 scale-110'
+                          : 'opacity-70 hover:opacity-100'
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
 
               <div className="mt-4" aria-live="polite">
-                <div className="text-xs text-emerald-100/80">
-                  {t.summary.totalPayable}
+                <div className="flex items-center justify-between text-xs text-white/75">
+                  <span>{t.summary.totalPayable}</span>
+                  <span className="text-[11px] font-medium text-white/85">
+                    {stateConfig.boardName}
+                  </span>
                 </div>
-                <div className="mt-1 font-display text-4xl sm:text-5xl tabular-nums tracking-tight text-[#F6E7C1] drop-shadow-xs">
+                <div
+                  className="mt-1 font-display text-4xl sm:text-5xl tabular-nums tracking-tight drop-shadow-xs"
+                  style={{ color: finish.accentText }}
+                >
                   {formatRm(summary.totalAnnualZakatRm)}
                 </div>
                 <div className="mt-1.5 text-xs text-emerald-100/90 tabular-nums">
@@ -876,7 +998,11 @@ export default function App() {
                   href={stateConfig.paymentPortalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-tactile inline-flex items-center justify-center gap-2 rounded-xl bg-[#EDE0B8] px-4 py-2.5 text-xs font-semibold text-[#07261C] shadow-xs hover:bg-[#F4E9C9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                  style={{
+                    backgroundColor: finish.ctaBg,
+                    color: finish.ctaText,
+                  }}
+                  className="btn-tactile inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-xs hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                 >
                   {t.summary.payPortalBtn}
                   <ExternalLink className="h-3.5 w-3.5" />
