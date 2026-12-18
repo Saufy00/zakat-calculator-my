@@ -326,13 +326,48 @@ export default function App() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <div
-              className="flex h-10 w-10 items-center justify-center rounded-xl font-display text-2xl shadow-xs ring-1 ring-inset ring-white/15 transition-all duration-300"
+              className="flex h-10 w-10 items-center justify-center rounded-xl shadow-xs ring-1 ring-inset ring-white/15 transition-all duration-300"
               style={{
                 background: finish.tabGradient,
                 color: finish.accentText,
               }}
+              aria-hidden="true"
             >
-              Z
+              <svg
+                viewBox="0 0 40 40"
+                className="h-7 w-7"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  x="8"
+                  y="8"
+                  width="24"
+                  height="24"
+                  rx="3"
+                  stroke="currentColor"
+                  strokeOpacity="0.35"
+                  strokeWidth="1.25"
+                />
+                <rect
+                  x="8"
+                  y="8"
+                  width="24"
+                  height="24"
+                  rx="3"
+                  transform="rotate(45 20 20)"
+                  stroke="currentColor"
+                  strokeOpacity="0.35"
+                  strokeWidth="1.25"
+                />
+                <path
+                  d="M14 14H26L14 26H26"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </div>
             <div>
               <h1 className="font-display text-xl sm:text-2xl leading-tight tracking-tight text-[#093D2D]">
