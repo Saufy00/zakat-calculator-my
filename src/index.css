@@ -97,12 +97,58 @@
   background: rgba(246, 231, 193, 0.42);
 }
 
+/* Smooth CSS accordion */
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
+@keyframes total-pulse {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  40% {
+    transform: scale(1.03);
+    filter: brightness(1.15);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+.animate-total-pulse {
+  animation: total-pulse 320ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .btn-tactile,
   .btn-tactile:hover:not(:disabled),
   .btn-tactile:active:not(:disabled) {
     transition: none;
     transform: none;
+  }
+
+  .accordion-panel {
+    transition: none;
+  }
+
+  .animate-total-pulse {
+    animation: none;
   }
 }
 
