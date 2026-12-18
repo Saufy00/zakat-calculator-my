@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  ArrowDown,
   Bitcoin,
   Building2,
+  Check,
   ChevronDown,
   Coins,
+  Copy,
   ExternalLink,
   HelpCircle,
   Landmark,
@@ -36,6 +39,14 @@ function parsePositive(raw: string): number {
   return Number.isFinite(num) && num > 0 ? num : 0
 }
 
+function scrollSmoothly(el: HTMLElement | null, block: ScrollLogicalPosition = 'nearest') {
+  if (!el) return
+  const reduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block })
+}
+
 function getInitialLocale(): Locale {
   try {
     const saved = window.localStorage.getItem('zakat_locale')
@@ -52,8 +63,13 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('pendapatan')
   const [showOverride, setShowOverride] = useState(false)
   const [showGuide, setShowGuide] = useState(true)
-  const [showBreakdown, setShowBreakdown] = useState(true)
+  const [showBreakdown, setShowBreakdown] = useState(false)
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0)
+  const [copied, setCopied] = useState(false)
+
+  const breakdownRef = useRef<HTMLDivElement | null>(null)
+  const summaryRef = useRef<HTMLElement | null>(null)
+  const calculatorRef = useRef<HTMLDivElement | null>(null)
   const [liveRates, setLiveRates] = useState<LiveRatesResponse | null>(null)
   const [useLiveGold, setUseLiveGold] = useState(true)
 
@@ -198,6 +214,39 @@ export default function App() {
     }
   }
 
+  const handleToggleBreakdown = () => {
+    const nextOpen = !showBreakdown
+    setShowBreakdown(nextOpen)
+    if (nextOpen) {
+      requestAnimationFrame(() => {
+        setTimeout(() => scrollSmoothly(breakdownRef.current, 'nearest'), 80)
+      })
+    }
+  }
+
+  const handleCopySummary = async () => {
+    const lines = [
+      `${t.appTitle} (${stateConfig.boardName})`,
+      `${t.nisabLabel}: ${formatRm(nisab)}`,
+      `---`,
+      `${t.tabs.pendapatan}: ${formatRm(summary.pendapatan.zakatPayableRm)}`,
+      `${t.tabs.simpanan}: ${formatRm(summary.simpanan.zakatPayableRm)}`,
+      `${t.tabs.emas}: ${formatRm(summary.emas.zakatPayableRm)}`,
+      `${t.tabs.kwsp}: ${formatRm(summary.kwsp.zakatPayableRm)}`,
+      `${t.tabs.crypto}: ${formatRm(summary.crypto.zakatPayableRm)}`,
+      `---`,
+      `${t.summary.totalPayable}: ${formatRm(summary.totalAnnualZakatRm)} (${formatRm(summary.monthlyEquivalentRm)}/bln)`,
+    ].join('\n')
+
+    try {
+      await navigator.clipboard.writeText(lines)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // ignore clipboard errors
+    }
+  }
+
   const tabs: { id: TabId; label: string; icon: typeof Wallet; amount: number }[] = [
     {
       id: 'pendapatan',
@@ -232,7 +281,7 @@ export default function App() {
   ]
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] text-[#14201A]">
+    <div className="min-h-screen bg-[#F7F6F2] text-[#14201A] pb-20 lg:pb-0">
       <header className="no-print border-b border-[#E3E0D6] bg-white/90 backdrop-blur-sm sticky top-0 z-20">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
@@ -298,18 +347,20 @@ export default function App() {
               }`}
             />
           </button>
-          {showGuide && (
-            <ul className="mt-3 grid gap-2 border-t border-[#D8E5DF] pt-3 text-xs leading-relaxed text-[#254035] sm:grid-cols-2">
-              {t.beginnerItems.map((item, idx) => (
-                <li key={idx} className="flex items-start gap-2">
-                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0B4F3A] text-[10px] font-bold text-white">
-                    {idx + 1}
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+          <div className="accordion-panel" data-open={showGuide}>
+            <div className="accordion-inner">
+              <ul className="mt-3 grid gap-2 border-t border-[#D8E5DF] pt-3 text-xs leading-relaxed text-[#254035] sm:grid-cols-2">
+                {t.beginnerItems.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0B4F3A] text-[10px] font-bold text-white">
+                      {idx + 1}
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </section>
 
         <section className="no-print mb-6 rounded-2xl border border-[#E3E0D6] bg-white p-4 sm:p-5 shadow-xs">
@@ -462,7 +513,7 @@ export default function App() {
         </section>
 
         <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="no-print lg:col-span-7 space-y-4">
+          <div ref={calculatorRef} className="no-print lg:col-span-7 space-y-4 scroll-mt-24">
             <nav
               className="grid grid-cols-2 sm:grid-cols-5 gap-2"
               aria-label="Zakat categories"
@@ -511,29 +562,36 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="inline-flex rounded-xl border border-[#D8D4C8] bg-[#F7F6F2] p-1 text-xs font-semibold">
-                    <button
-                      type="button"
-                      onClick={() => setIncomeMethod('net')}
-                      className={`rounded-lg px-3 py-2 transition-colors ${
-                        incomeMethod === 'net'
-                          ? 'bg-white text-[#0B4F3A] shadow-2xs'
-                          : 'text-[#55635C]'
-                      }`}
-                    >
-                      {t.pendapatan.methodNet}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIncomeMethod('gross')}
-                      className={`rounded-lg px-3 py-2 transition-colors ${
-                        incomeMethod === 'gross'
-                          ? 'bg-white text-[#0B4F3A] shadow-2xs'
-                          : 'text-[#55635C]'
-                      }`}
-                    >
-                      {t.pendapatan.methodGross}
-                    </button>
+                  <div className="space-y-2">
+                    <div className="inline-flex rounded-xl border border-[#D8D4C8] bg-[#F7F6F2] p-1 text-xs font-semibold">
+                      <button
+                        type="button"
+                        onClick={() => setIncomeMethod('net')}
+                        className={`rounded-lg px-3 py-2 transition-colors ${
+                          incomeMethod === 'net'
+                            ? 'bg-white text-[#0B4F3A] shadow-2xs'
+                            : 'text-[#55635C]'
+                        }`}
+                      >
+                        {t.pendapatan.methodNet}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIncomeMethod('gross')}
+                        className={`rounded-lg px-3 py-2 transition-colors ${
+                          incomeMethod === 'gross'
+                            ? 'bg-white text-[#0B4F3A] shadow-2xs'
+                            : 'text-[#55635C]'
+                        }`}
+                      >
+                        {t.pendapatan.methodGross}
+                      </button>
+                    </div>
+                    <p className="text-xs leading-relaxed text-[#55635C]">
+                      {incomeMethod === 'net'
+                        ? t.pendapatan.methodNetHint
+                        : t.pendapatan.methodGrossHint}
+                    </p>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -712,7 +770,7 @@ export default function App() {
             </section>
           </div>
 
-          <aside className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+          <aside ref={summaryRef} className="lg:col-span-5 lg:sticky lg:top-24 space-y-4 scroll-mt-24">
             <section className="rounded-2xl border border-[#0B4F3A]/20 bg-[#0B4F3A] p-6 text-white shadow-sm">
               <div className="flex items-center justify-between text-xs text-emerald-100/90">
                 <span className="uppercase tracking-wider font-semibold">
@@ -725,7 +783,10 @@ export default function App() {
                 <div className="text-xs text-emerald-100/80">
                   {t.summary.totalPayable}
                 </div>
-                <div className="mt-1 font-display text-4xl sm:text-5xl tabular-nums tracking-tight text-[#F4E7C3]">
+                <div
+                  key={summary.totalAnnualZakatRm}
+                  className="animate-total-pulse mt-1 font-display text-4xl sm:text-5xl tabular-nums tracking-tight text-[#F4E7C3]"
+                >
                   {formatRm(summary.totalAnnualZakatRm)}
                 </div>
                 <div className="mt-1.5 text-xs text-emerald-100/90 tabular-nums">
@@ -760,7 +821,7 @@ export default function App() {
               <div className="no-print mt-4 border-t border-white/15 pt-3">
                 <button
                   type="button"
-                  onClick={() => setShowBreakdown((prev) => !prev)}
+                  onClick={handleToggleBreakdown}
                   className="flex w-full items-center justify-between text-xs font-medium text-emerald-100 hover:text-white"
                 >
                   <span>
@@ -776,51 +837,69 @@ export default function App() {
                 </button>
               </div>
 
-              {showBreakdown && (
-                <div className="mt-3 space-y-3 rounded-xl bg-white/10 p-3.5 text-xs">
-                  <div className="border-b border-white/15 pb-2 text-[11px] text-emerald-100">
-                    <span className="font-semibold text-[#F4E7C3]">
-                      {t.summary.jurisdictionLabel}:
-                    </span>{' '}
-                    {stateConfig.boardName} (Nisab {formatRm(nisab)}, Uruf{' '}
-                    {stateConfig.urufGrams}g)
-                  </div>
-
-                  {[
-                    { key: 'pendapatan', label: t.tabs.pendapatan, res: summary.pendapatan },
-                    { key: 'simpanan', label: t.tabs.simpanan, res: summary.simpanan },
-                    { key: 'emas', label: t.tabs.emas, res: summary.emas },
-                    { key: 'kwsp', label: t.tabs.kwsp, res: summary.kwsp },
-                    { key: 'crypto', label: t.tabs.crypto, res: summary.crypto },
-                  ].map(({ key, label, res }) => (
-                    <div key={key} className="space-y-1">
-                      <div className="font-semibold text-white">{label}</div>
-                      <div className="text-[11px] text-emerald-100/80">
-                        {locale === 'ms' ? res.trace.ruleMs : res.trace.ruleEn}
-                      </div>
-                      <ul className="space-y-0.5 text-[11px] text-emerald-50/90">
-                        {res.trace.steps.map((step, i) => (
-                          <li key={i} className="flex justify-between gap-2">
-                            <span>
-                              {locale === 'ms' ? step.labelMs : step.labelEn}
-                            </span>
-                            <span className="tabular-nums font-medium">
-                              {step.value}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                      <div className="text-[11px] font-medium text-[#F4E7C3]">
-                        {locale === 'ms'
-                          ? res.trace.verdictMs
-                          : res.trace.verdictEn}
-                      </div>
+              <div
+                ref={breakdownRef}
+                className="accordion-panel scroll-mt-24"
+                data-open={showBreakdown}
+              >
+                <div className="accordion-inner">
+                  <div className="mt-3 space-y-3 rounded-xl bg-white/10 p-3.5 text-xs">
+                    <div className="border-b border-white/15 pb-2 text-[11px] text-emerald-100">
+                      <span className="font-semibold text-[#F4E7C3]">
+                        {t.summary.jurisdictionLabel}:
+                      </span>{' '}
+                      {stateConfig.boardName} (Nisab {formatRm(nisab)}, Uruf{' '}
+                      {stateConfig.urufGrams}g)
                     </div>
-                  ))}
+
+                    {[
+                      { key: 'pendapatan', label: t.tabs.pendapatan, res: summary.pendapatan },
+                      { key: 'simpanan', label: t.tabs.simpanan, res: summary.simpanan },
+                      { key: 'emas', label: t.tabs.emas, res: summary.emas },
+                      { key: 'kwsp', label: t.tabs.kwsp, res: summary.kwsp },
+                      { key: 'crypto', label: t.tabs.crypto, res: summary.crypto },
+                    ].map(({ key, label, res }) => (
+                      <div key={key} className="space-y-1">
+                        <div className="font-semibold text-white">{label}</div>
+                        <div className="text-[11px] text-emerald-100/80">
+                          {locale === 'ms' ? res.trace.ruleMs : res.trace.ruleEn}
+                        </div>
+                        <ul className="space-y-0.5 text-[11px] text-emerald-50/90">
+                          {res.trace.steps.map((step, i) => (
+                            <li key={i} className="flex justify-between gap-2">
+                              <span>
+                                {locale === 'ms' ? step.labelMs : step.labelEn}
+                              </span>
+                              <span className="tabular-nums font-medium">
+                                {step.value}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="text-[11px] font-medium text-[#F4E7C3]">
+                          {locale === 'ms'
+                            ? res.trace.verdictMs
+                            : res.trace.verdictEn}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              )}
+              </div>
 
               <div className="no-print mt-5 grid gap-2.5 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={handleCopySummary}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
+                >
+                  {copied ? (
+                    <Check className="h-4 w-4 text-[#F4E7C3]" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )}
+                  {copied ? t.summary.copiedBtn : t.summary.copyBtn}
+                </button>
                 <button
                   type="button"
                   onClick={() => window.print()}
@@ -833,7 +912,7 @@ export default function App() {
                   href={stateConfig.paymentPortalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F4E7C3] px-4 py-2.5 text-xs font-bold text-[#0B4F3A] hover:bg-[#EFE0B4] transition-colors"
+                  className="sm:col-span-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#F4E7C3] px-4 py-2.5 text-xs font-bold text-[#0B4F3A] hover:bg-[#EFE0B4] transition-colors"
                 >
                   {t.summary.payPortalBtn}
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -861,6 +940,9 @@ export default function App() {
           onApplyLowestBalance={(val) => {
             setSavingsBalance(String(val))
             setActiveTab('simpanan')
+            requestAnimationFrame(() =>
+              scrollSmoothly(calculatorRef.current, 'start'),
+            )
           }}
         />
 
@@ -892,23 +974,47 @@ export default function App() {
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="mt-2.5 space-y-2 text-xs sm:text-sm leading-relaxed text-[#44524B]">
-                      <p>{item.a}</p>
-                      <p className="rounded-xl bg-[#F7F6F2] px-3.5 py-2.5 text-xs text-[#254035]">
-                        <strong className="text-[#0B4F3A]">
-                          {t.faq.whyLabel}
-                        </strong>{' '}
-                        {item.why}
-                      </p>
+                  <div className="accordion-panel" data-open={isOpen}>
+                    <div className="accordion-inner">
+                      <div className="mt-2.5 space-y-2 text-xs sm:text-sm leading-relaxed text-[#44524B]">
+                        <p>{item.a}</p>
+                        <p className="rounded-xl bg-[#F7F6F2] px-3.5 py-2.5 text-xs text-[#254035]">
+                          <strong className="text-[#0B4F3A]">
+                            {t.faq.whyLabel}
+                          </strong>{' '}
+                          {item.why}
+                        </p>
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               )
             })}
           </div>
         </section>
       </main>
+
+      {/* Mobile Sticky Summary Bar */}
+      <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-[#0B4F3A]/20 bg-[#0B4F3A]/95 px-4 py-3 text-white backdrop-blur-sm lg:hidden">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+          <div>
+            <div className="text-[10px] uppercase tracking-wider text-emerald-100/80">
+              {t.summary.totalPayable}
+            </div>
+            <div className="font-display text-xl tabular-nums text-[#F4E7C3]">
+              {formatRm(summary.totalAnnualZakatRm)}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => scrollSmoothly(summaryRef.current, 'start')}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#F4E7C3] px-3.5 py-2 text-xs font-bold text-[#0B4F3A]"
+          >
+            {t.summary.mobileViewSummary}
+            <ArrowDown className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
