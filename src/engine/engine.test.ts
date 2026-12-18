@@ -62,7 +62,7 @@ describe('Zakat Pendapatan', () => {
 describe('Zakat Simpanan', () => {
   it('subtracts interest purification before checking Nisab', () => {
     const res = calculateSimpanan(
-      { lowestBalanceRm: 40000, interestPurificationRm: 2000 },
+      { balanceRm: 40000, interestPurificationRm: 2000 },
       SELANGOR_RATES,
     )
     expect(res.taxableAmountRm).toBe(38000)
@@ -72,10 +72,24 @@ describe('Zakat Simpanan', () => {
 
   it('calculates 2.5% when net savings >= Nisab', () => {
     const res = calculateSimpanan(
-      { lowestBalanceRm: 50000, interestPurificationRm: 0 },
+      { balanceRm: 50000, interestPurificationRm: 0 },
       SELANGOR_RATES,
     )
     expect(res.isEligible).toBe(true)
+    expect(res.zakatPayableRm).toBe(1250)
+  })
+})
+
+describe('Savings method per state', () => {
+  it.each([
+    ['closing', 'Bank savings (balance at end of haul)'],
+    ['lowest', 'Bank savings (lowest balance during haul)'],
+  ] as const)('names the %s balance in the breakdown', (savingsMethod, label) => {
+    const res = calculateSimpanan(
+      { balanceRm: 50000, interestPurificationRm: 0 },
+      { ...SELANGOR_RATES, savingsMethod },
+    )
+    expect(res.trace.steps[0].labelEn).toBe(label)
     expect(res.zakatPayableRm).toBe(1250)
   })
 })
@@ -149,7 +163,7 @@ describe('Modern Malaysian Assets (E-Wallets, ASB, Tabung Haji, Crypto)', () => 
   it('combines bank, e-wallets, and ASB, and excludes Tabung Haji when already paid', () => {
     const res = calculateSimpanan(
       {
-        lowestBalanceRm: 20000,
+        balanceRm: 20000,
         eWalletsRm: 5000,
         asbRm: 15000,
         tabungHajiRm: 30000,
@@ -166,7 +180,7 @@ describe('Modern Malaysian Assets (E-Wallets, ASB, Tabung Haji, Crypto)', () => 
   it('includes Tabung Haji when user unchecks TH already paid', () => {
     const res = calculateSimpanan(
       {
-        lowestBalanceRm: 10000,
+        balanceRm: 10000,
         tabungHajiRm: 30000,
         tabungHajiZakatPaid: false,
         interestPurificationRm: 0,
@@ -197,7 +211,7 @@ describe('Zakat Summary', () => {
           bonusAndOtherRm: 0,
           deductionsRm: 0,
         },
-        simpanan: { lowestBalanceRm: 40000, interestPurificationRm: 0 },
+        simpanan: { balanceRm: 40000, interestPurificationRm: 0 },
         emas: { storedGrams: 0, wornGrams: 0 },
         kwsp: { withdrawalAmountRm: 0 },
       },

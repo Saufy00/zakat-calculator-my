@@ -79,4 +79,40 @@ describe('App', () => {
       screen.getByText(/being confirmed: Kedah, Pahang, Negeri Sembilan, Perlis, Sabah/),
     ).toBeInTheDocument()
   })
+
+  it('asks for the closing or lowest balance according to the state', async () => {
+    await renderApp()
+    openTab(/Savings/)
+    type(/Balance at End of Haul/, '80000')
+    expect(summaryRow('Savings')).toHaveTextContent('2,000.00')
+
+    const select = screen.getByLabelText('State / Federal Territory')
+    fireEvent.change(select, { target: { value: 'wp' } })
+    expect(screen.getByLabelText(/Balance at End of Haul/)).toHaveValue(80000)
+
+    fireEvent.change(select, { target: { value: 'johor' } })
+    expect(screen.getByLabelText(/Bank Savings — Lowest Balance/)).toHaveValue(null)
+    expect(summaryRow('Savings')).toHaveTextContent('Not entered')
+  })
+
+  it.each([
+    ['selangor', /Latest recorded balance/, 80000],
+    ['johor', /Lowest recorded balance/, 60000],
+  ])('applies the haul tracker balance %s uses', async (id, label, expected) => {
+    localStorage.setItem(
+      'zakat_haul_tracker_v1',
+      JSON.stringify({
+        startDateIso: '2025-01-01',
+        snapshots: [
+          { id: '1', dateIso: '2025-02-01', balanceRm: 60000 },
+          { id: '2', dateIso: '2025-12-01', balanceRm: 80000 },
+        ],
+      }),
+    )
+    await renderApp()
+    fireEvent.change(screen.getByLabelText('State / Federal Territory'), { target: { value: id } })
+    expect(screen.getByText(label)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Apply to Zakat on Savings/ }))
+    expect(screen.getByLabelText(/^Bank Savings/)).toHaveValue(expected)
+  })
 })

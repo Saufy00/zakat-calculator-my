@@ -13,6 +13,7 @@ import {
   LUNAR_YEAR_DAYS,
   type BalanceSnapshot,
 } from '../engine/haul'
+import type { SavingsMethod } from '../engine/types'
 
 const STORAGE_KEY = 'zakat_haul_tracker_v1'
 
@@ -47,11 +48,13 @@ function formatRm(val: number): string {
 export function HaulTracker({
   locale,
   nisabRm,
-  onApplyLowestBalance,
+  savingsMethod,
+  onApplyBalance,
 }: {
   locale: Locale
   nisabRm: number
-  onApplyLowestBalance: (lowestBalanceRm: number) => void
+  savingsMethod: SavingsMethod
+  onApplyBalance: (balanceRm: number) => void
 }) {
   const initial = useMemo(loadHaulState, [])
   const [startDateIso, setStartDateIso] = useState(initial.startDateIso)
@@ -101,6 +104,10 @@ export function HaulTracker({
   }
 
   const ms = locale === 'ms'
+  const isClosing = savingsMethod === 'closing'
+  const assessedBalanceRm = isClosing
+    ? evaluation.closingBalanceRm
+    : evaluation.lowestBalanceRm
 
   return (
     <section className="no-print mt-8 rounded-2xl border border-[#E3E0D6] bg-white p-5 sm:p-6 shadow-xs">
@@ -188,8 +195,8 @@ export function HaulTracker({
                   <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>
                     {ms
-                      ? 'Cukup haul 354 hari! Anda kini layak mengira Zakat Simpanan berdasarkan baki terendah.'
-                      : '354-day lunar haul complete! You can now calculate Zakat on Savings using your lowest balance.'}
+                      ? `Cukup haul 354 hari! Kira Zakat Simpanan berdasarkan ${isClosing ? `baki pada hujung haul (${evaluation.haulEndDateIso})` : 'baki terendah dalam tempoh haul'}.`
+                      : `354-day lunar haul complete! Calculate Zakat on Savings using your ${isClosing ? `balance at the end of the haul (${evaluation.haulEndDateIso})` : 'lowest balance during the haul'}.`}
                   </span>
                 </div>
               )}
@@ -279,7 +286,7 @@ export function HaulTracker({
                       <td className="px-3 py-2">
                         {below ? (
                           <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                            {ms ? '< Nisab (Reset)' : '< Nisab (Reset)'}
+                            {'< Nisab'}
                           </span>
                         ) : (
                           <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-[#0B4F3A]">
@@ -305,21 +312,25 @@ export function HaulTracker({
             </table>
           </div>
 
-          {evaluation.lowestBalanceRm !== null && (
+          {assessedBalanceRm !== null && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#EFF6F2] px-4 py-3 text-xs">
               <div>
                 <span className="text-[#44524B]">
-                  {ms ? 'Baki terendah direkodkan:' : 'Lowest recorded balance:'}{' '}
+                  {isClosing
+                    ? ms
+                      ? `Baki terakhir direkodkan (${evaluation.closingDateIso}):`
+                      : `Latest recorded balance (${evaluation.closingDateIso}):`
+                    : ms
+                      ? 'Baki terendah direkodkan:'
+                      : 'Lowest recorded balance:'}{' '}
                 </span>
                 <strong className="tabular-nums text-[#0B4F3A]">
-                  {formatRm(evaluation.lowestBalanceRm)}
+                  {formatRm(assessedBalanceRm)}
                 </strong>
               </div>
               <button
                 type="button"
-                onClick={() =>
-                  onApplyLowestBalance(evaluation.lowestBalanceRm ?? 0)
-                }
+                onClick={() => onApplyBalance(assessedBalanceRm)}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B4F3A] px-3 py-1.5 font-semibold text-white hover:bg-[#093F2E] transition-colors"
               >
                 {ms

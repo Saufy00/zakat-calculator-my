@@ -19,6 +19,9 @@ export interface HaulEvaluation {
   daysRemaining: number
   progressPercent: number
   lowestBalanceRm: number | null
+  /** Most recent balance logged within the haul. */
+  closingBalanceRm: number | null
+  closingDateIso: string | null
   dippedBelowNisab: boolean
   dipDateIso: string | null
   snapshotCount: number
@@ -55,6 +58,8 @@ export function evaluateHaul(
       daysRemaining: LUNAR_YEAR_DAYS,
       progressPercent: 0,
       lowestBalanceRm: null,
+      closingBalanceRm: null,
+      closingDateIso: null,
       dippedBelowNisab: false,
       dipDateIso: null,
       snapshotCount: 0,
@@ -71,10 +76,13 @@ export function evaluateHaul(
   )
 
   const nisab = clampPositive(nisabRm)
+  // Balances after the haul ends belong to the next haul, and future-dated
+  // entries have not happened yet. Neither may change this result.
+  const lastMs = Math.min(haulEndMs, todayMs)
   const validSnapshots = snapshots
     .filter((s) => {
       const t = parseIsoDateUtc(s.dateIso)
-      return t !== null && t >= startMs
+      return t !== null && t >= startMs && t <= lastMs
     })
     .sort((a, b) => a.dateIso.localeCompare(b.dateIso))
 
@@ -93,6 +101,8 @@ export function evaluateHaul(
     }
   }
 
+  const closing = validSnapshots.at(-1)
+
   let status: HaulStatus = 'in_progress'
   if (dippedBelowNisab) {
     status = 'reset_required'
@@ -108,6 +118,8 @@ export function evaluateHaul(
     daysRemaining,
     progressPercent,
     lowestBalanceRm,
+    closingBalanceRm: closing ? roundRm(clampPositive(closing.balanceRm)) : null,
+    closingDateIso: closing?.dateIso ?? null,
     dippedBelowNisab,
     dipDateIso,
     snapshotCount: validSnapshots.length,

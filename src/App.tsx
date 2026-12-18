@@ -155,6 +155,8 @@ export default function App() {
   const stateConfig =
     AVAILABLE_STATES.find((s) => s.id === stateId) ?? AVAILABLE_STATES[0]
 
+  const savingsMethod = stateConfig.savingsMethod ?? 'lowest'
+
   const [customNisab, setCustomNisab] = useState<string | null>(null)
   const [customGoldPrice, setCustomGoldPrice] = useState<string | null>(null)
 
@@ -247,7 +249,7 @@ export default function App() {
             deductionsRm: totalDeductions,
           },
           simpanan: {
-            lowestBalanceRm: parsePositive(savingsBalance),
+            balanceRm: parsePositive(savingsBalance),
             eWalletsRm: parsePositive(eWalletsBalance),
             asbRm: parsePositive(asbBalance),
             tabungHajiRm: parsePositive(tabungHajiBalance),
@@ -271,6 +273,7 @@ export default function App() {
           goldPricePerGramRm: goldPrice,
           urufGrams: stateConfig.urufGrams,
           urufMethod: stateConfig.urufMethod,
+          savingsMethod,
         },
       ),
     [
@@ -293,6 +296,7 @@ export default function App() {
       goldPrice,
       stateConfig.urufGrams,
       stateConfig.urufMethod,
+      savingsMethod,
     ],
   )
 
@@ -312,6 +316,15 @@ export default function App() {
   }
 
   const handleStateChange = (newStateId: string) => {
+    const next = AVAILABLE_STATES.find((s) => s.id === newStateId)
+    if (next && next.savingsMethod !== stateConfig.savingsMethod) {
+      // These hold a different kind of balance under the new state's method.
+      setSavingsBalance('')
+      setEWalletsBalance('')
+      setAsbBalance('')
+      setTabungHajiBalance('')
+      setSavingsInterest('')
+    }
     setStateId(newStateId)
     setCustomNisab(null)
     setCustomGoldPrice(null)
@@ -853,12 +866,18 @@ export default function App() {
                       {t.simpanan.title}
                     </h2>
                     <p className="mt-1 text-sm text-[#55635C]">
-                      {t.simpanan.desc}
+                      {savingsMethod === 'closing'
+                        ? t.simpanan.descClosing
+                        : t.simpanan.descLowest}
                     </p>
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field
-                      label={t.simpanan.lowestBalance}
+                      label={
+                        savingsMethod === 'closing'
+                          ? t.simpanan.balanceClosing
+                          : t.simpanan.balanceLowest
+                      }
                       value={savingsBalance}
                       onChange={setSavingsBalance}
                     />
@@ -1178,7 +1197,8 @@ export default function App() {
         <HaulTracker
           locale={locale}
           nisabRm={nisab}
-          onApplyLowestBalance={(val) => {
+          savingsMethod={savingsMethod}
+          onApplyBalance={(val) => {
             setSavingsBalance(String(val))
             setActiveTab('simpanan')
             requestAnimationFrame(() =>

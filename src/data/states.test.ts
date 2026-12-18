@@ -55,4 +55,11 @@ describe('State zakat data', () => {
     ])
     expect(AVAILABLE_STATES).toHaveLength(9)
   })
+
+  it('uses the closing balance only where the zakat board does', () => {
+    const closing = AVAILABLE_STATES.filter((s) => s.savingsMethod === 'closing')
+    const lowest = AVAILABLE_STATES.filter((s) => s.savingsMethod === 'lowest')
+    expect(closing.map((s) => s.id)).toEqual(['selangor', 'wp'])
+    expect(closing.length + lowest.length).toBe(AVAILABLE_STATES.length)
+  })
 })

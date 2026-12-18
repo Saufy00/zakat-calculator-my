@@ -30,7 +30,8 @@ export interface PendapatanInput {
 }
 
 export interface SimpananInput {
-  lowestBalanceRm: number
+  /** Closing or lowest balance, according to the state's savings method. */
+  balanceRm: number
   eWalletsRm?: number
   asbRm?: number
   tabungHajiRm?: number
@@ -62,11 +63,15 @@ export interface CryptoInput {
 /** 'excess': zakat on weight above uruf. 'whole': on the full weight once uruf is passed. */
 export type UrufMethod = 'excess' | 'whole'
 
+/** Balance a state assesses: at the end of the haul, or the lowest during it. */
+export type SavingsMethod = 'closing' | 'lowest'
+
 export interface RateContext {
   nisabRm: number
   goldPricePerGramRm: number
   urufGrams: number
   urufMethod?: UrufMethod
+  savingsMethod?: SavingsMethod
 }
 
 export interface ZakatSummary {

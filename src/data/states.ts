@@ -1,4 +1,4 @@
-import type { UrufMethod } from '../engine/types'
+import type { SavingsMethod, UrufMethod } from '../engine/types'
 
 export interface HaddulKifayahDefaults {
   self: number
@@ -19,6 +19,8 @@ export interface StateZakatConfig {
   urufGrams: number
   /** Defaults to 'excess' when omitted. */
   urufMethod?: UrufMethod
+  /** Required before a state is made available. */
+  savingsMethod?: SavingsMethod
   haddulKifayah: HaddulKifayahDefaults
   lastUpdated: string
   /** Hidden from the selector until the nisab is confirmed with the zakat board. */
@@ -45,6 +47,8 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nisabRm: 38748,
     goldPricePerGramRm: 455.86,
     urufGrams: 800,
+    // https://www.zakatselangor.com.my/zakat-wang-simpanan/
+    savingsMethod: 'closing',
     haddulKifayah: {
       self: 12000,
       spouse: 5000,
@@ -68,6 +72,8 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     // https://www.zakat.com.my/info-zakat/jenis-jenis-zakat/zakat-emas/
     urufGrams: 800,
     urufMethod: 'whole',
+    // https://www.zakat.com.my/info-zakat/jenis-jenis-zakat/zakat-wang-simpanan/
+    savingsMethod: 'closing',
     haddulKifayah: {
       self: 12000,
       spouse: 5000,
@@ -89,6 +95,8 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nisabRm: 47179.76,
     goldPricePerGramRm: 555.06,
     urufGrams: 425,
+    // https://www.maij.gov.my/?page_id=106
+    savingsMethod: 'lowest',
     haddulKifayah: DEFAULT_HK,
     lastUpdated: '2026-12-18',
     sourceUrl: 'https://www.maij.gov.my/',
@@ -105,6 +113,8 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     // https://zakat.mainpp.gov.my/zakat-emas-perak/
     urufGrams: 250,
     urufMethod: 'whole',
+    // https://zakat.mainpp.gov.my/zakat-wang-simpanan/
+    savingsMethod: 'lowest',
     haddulKifayah: DEFAULT_HK,
     lastUpdated: '2026-12-18',
     sourceUrl: 'https://zakat.mainpp.gov.my/',
@@ -119,6 +129,8 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nisabRm: 45259.18,
     goldPricePerGramRm: 532.46,
     urufGrams: 500,
+    // https://zapar.com.my/index.php/info-zakat/zakat-simpanan
+    savingsMethod: 'lowest',
     haddulKifayah: DEFAULT_HK,
     lastUpdated: '2026-12-18',
     sourceUrl: 'https://www.maipk.gov.my/',
@@ -135,6 +147,8 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     goldPricePerGramRm: 386.72,
     // https://www.lznk.com.my/zakat-emas/
     urufGrams: 200,
+    // https://www.lznk.com.my/zakat-wang-simpanan/
+    savingsMethod: 'closing',
     haddulKifayah: DEFAULT_HK,
     lastUpdated: '2026-01-15',
     sourceUrl: 'https://www.lznk.com.my/',
@@ -151,6 +165,8 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     // Uruf 600g:
     // https://www.e-maik.my/v2/index.php/en/arkib/koleksi-berita/zakat-emas-perhiasan-sering-dianggap-remeh
     urufGrams: 600,
+    // https://zakat.e-maik.my/v8/kalkulator/zakat_simpanan.php
+    savingsMethod: 'lowest',
     haddulKifayah: DEFAULT_HK,
     lastUpdated: '2026-12-18',
     sourceUrl: 'https://www.e-maik.my/',
@@ -161,11 +177,12 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nameMs: 'Terengganu',
     nameEn: 'Terengganu',
     boardName: 'MAIDAM Terengganu',
-    // 2026 gold price x 85g:
-    // https://ezakat.maidam.gov.my/online/kalkulatoremas2.php
-    nisabRm: 49028.85,
+    // Nisab and gold price: https://ezakat.maidam.gov.my/online/kalkulatorsimpanan.php
+    nisabRm: 49028.87,
     goldPricePerGramRm: 576.81,
     urufGrams: 850,
+    // https://ezakat.maidam.gov.my/online/kalkulatorsimpanan.php
+    savingsMethod: 'lowest',
     haddulKifayah: DEFAULT_HK,
     lastUpdated: '2026-12-18',
     sourceUrl: 'https://ezakat.maidam.gov.my/',
@@ -181,6 +198,8 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nisabRm: 29400,
     goldPricePerGramRm: 345.88,
     urufGrams: 500,
+    // https://zakatpahang.my/zakat-wang-simpanan/
+    savingsMethod: 'lowest',
     haddulKifayah: DEFAULT_HK,
     lastUpdated: '2026-01-15',
     sourceUrl: 'https://www.zakatpahang.my/',
@@ -196,6 +215,8 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nisabRm: 29650,
     goldPricePerGramRm: 348.82,
     urufGrams: 200,
+    // https://portal.mains.gov.my/kutipan-zakat-v3
+    savingsMethod: 'lowest',
     haddulKifayah: DEFAULT_HK,
     lastUpdated: '2026-01-15',
     sourceUrl: 'https://www.mains.gov.my/',
@@ -209,6 +230,8 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     nisabRm: 40092.42,
     goldPricePerGramRm: 471.68,
     urufGrams: 180,
+    // https://www.izakat.com/
+    savingsMethod: 'lowest',
     haddulKifayah: DEFAULT_HK,
     lastUpdated: '2026-12-18',
     sourceUrl: 'https://www.maim.gov.my/',
@@ -257,6 +280,8 @@ export const MALAYSIA_STATES: StateZakatConfig[] = [
     goldPricePerGramRm: 544.65,
     // To confirm with TBS: its FAQ still says 775g.
     urufGrams: 90,
+    // https://www.tbs.org.my/www/?page=62
+    savingsMethod: 'lowest',
     haddulKifayah: DEFAULT_HK,
     lastUpdated: '2026-09-24',
     sourceUrl: 'https://www.tbs.org.my/',

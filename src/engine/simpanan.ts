@@ -15,7 +15,7 @@ export function calculateSimpanan(
   input: SimpananInput,
   rates: RateContext,
 ): ZakatCategoryResult {
-  const bank = clampPositive(input.lowestBalanceRm)
+  const bank = clampPositive(input.balanceRm)
   const eWallets = clampPositive(input.eWalletsRm ?? 0)
   const asb = clampPositive(input.asbRm ?? 0)
   const tabungHaji = clampPositive(input.tabungHajiRm ?? 0)
@@ -29,10 +29,15 @@ export function calculateSimpanan(
   const isEligible = taxableAmountRm >= nisab && taxableAmountRm > 0
   const zakatPayableRm = isEligible ? roundRm(taxableAmountRm * ZAKAT_RATE) : 0
 
+  const isClosing = rates.savingsMethod === 'closing'
   const steps: TraceStep[] = [
     {
-      labelMs: 'Simpanan bank (baki terendah setahun)',
-      labelEn: 'Bank savings (lowest annual balance)',
+      labelMs: isClosing
+        ? 'Simpanan bank (baki hujung haul)'
+        : 'Simpanan bank (baki terendah dalam haul)',
+      labelEn: isClosing
+        ? 'Bank savings (balance at end of haul)'
+        : 'Bank savings (lowest balance during haul)',
       value: fmt(roundRm(bank)),
     },
   ]

@@ -53,4 +53,33 @@ describe('Haul Tracker Engine', () => {
     expect(res.daysRemaining).toBe(0)
     expect(res.progressPercent).toBe(100)
   })
+
+  it('ignores balances logged after the haul ends', () => {
+    const res = evaluateHaul(
+      '2025-12-01',
+      [
+        { id: '1', dateIso: '2025-12-01', balanceRm: 45000 },
+        { id: '2', dateIso: '2026-11-20', balanceRm: 80000 },
+        { id: '3', dateIso: '2026-12-10', balanceRm: 5000 },
+      ],
+      38748,
+      '2026-12-18',
+    )
+    expect(res.haulEndDateIso).toBe('2026-11-20')
+    expect(res.status).toBe('due')
+    expect(res.lowestBalanceRm).toBe(45000)
+    expect(res.closingBalanceRm).toBe(80000)
+    expect(res.closingDateIso).toBe('2026-11-20')
+  })
+
+  it('ignores future-dated balances', () => {
+    const res = evaluateHaul(
+      '2026-12-01',
+      [{ id: '1', dateIso: '2027-05-01', balanceRm: 5 }],
+      38748,
+      '2026-12-18',
+    )
+    expect(res.status).toBe('in_progress')
+    expect(res.closingBalanceRm).toBeNull()
+  })
 })
