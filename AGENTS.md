@@ -19,3 +19,4 @@ Single source of truth for repository rules and workflow.
 - Keep `src/engine/*` pure TypeScript with zero UI/DOM dependencies and 100% unit test coverage on zakat formulas.
 - Never transmit user financial inputs over the network.
 - All external state zakat portal URLs must be official `.gov.my` / official state zakat board domains and opened with `rel="noopener noreferrer"`.
+- Never write or guess official state zakat URLs, subpaths, Nisab, or Uruf figures from memory. Always verify external URLs and rates against live official sources (`search_web`) before adding or updating them in `src/data/states.ts`, and prefer stable official root domains over fragile deep subpaths.

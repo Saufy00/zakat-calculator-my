@@ -17,13 +17,12 @@ A fast, accurate, offline-capable web calculator for Malaysians to compute their
    - Click through to the selected state's official zakat payment portal.
 
 ## 3. Non-Functional Requirements
-- **Zero backend / offline-capable:** All calculations and data run client-side in the browser.
+- **Live Rates with Offline Fallback:** Fetches current gold price (MYR/g) and state Nisab rates from a cached serverless `/api/rates` endpoint, falling back seamlessly to bundled state defaults if offline or unavailable.
 - **Privacy:** Zero personal financial data leaves the user's device; no analytics tracking of financial inputs.
 - **Responsive & Accessible:** Works cleanly on Mobile (`375px`), Tablet (`768px`), and Desktop (`1280px+`), WCAG 2.1 AA contrast and keyboard navigation.
-- **Deterministic Accuracy:** All financial math uses integer sen or safe decimal rounding (2 decimal places) with comprehensive unit tests.
+- **Deterministic Accuracy:** All financial math uses safe decimal rounding (2 decimal places) with comprehensive unit tests.
 
 ## 4. Explicit Out of Scope (v1)
 - User accounts, login, or cloud-saved calculation history.
 - In-app payment gateway / FPX processing (users pay via official state portals).
 - Zakat Perniagaan (Business), Zakat Saham (Shares), Zakat Pertanian, Zakat Ternakan, and Zakat Fitrah.
-- Live backend scraping of gold prices or state Nisab APIs.
