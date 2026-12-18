@@ -237,7 +237,7 @@ export default function App() {
       <header className="no-print sticky top-0 z-20 border-b border-emerald-950/8 bg-white/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0E6449] via-[#0A4734] to-[#062B20] text-[#F6E7C1] font-display text-2xl shadow-sm shadow-emerald-950/20 ring-1 ring-inset ring-white/15">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#006C33] via-[#0D9488] to-[#0891B2] text-[#FEF08A] font-display text-2xl shadow-md shadow-teal-900/25 ring-1 ring-inset ring-white/25">
               Z
             </div>
             <div>
@@ -340,33 +340,33 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 md:col-span-7">
-              <div className="rounded-xl border border-emerald-950/8 bg-gradient-to-br from-[#F4F8F6] to-[#EDF4F0] px-3.5 py-2.5">
-                <div className="text-[11px] font-medium text-[#4B5E55]">
+              <div className="rounded-xl border border-emerald-500/20 bg-gradient-to-br from-[#E6FFF3] via-[#ECFEF8] to-[#E0F9FF] px-3.5 py-2.5">
+                <div className="text-[11px] font-semibold text-[#065F46]">
                   {t.nisabLabel}
                 </div>
-                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#093D2D]">
+                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#042F2E]">
                   {formatRm(nisab)}
                 </div>
-                <div className="mt-1 text-[10px] leading-snug text-[#55685F]">
+                <div className="mt-1 text-[10px] leading-snug text-[#115E59]">
                   {t.nisabHint}
                 </div>
               </div>
-              <div className="rounded-xl border border-emerald-950/8 bg-gradient-to-br from-[#F7F6F0] to-[#F3EFE2] px-3.5 py-2.5">
-                <div className="text-[11px] font-medium text-[#5A5442]">
+              <div className="rounded-xl border border-amber-500/25 bg-gradient-to-br from-[#FFFBEB] via-[#FEF3C7]/70 to-[#FDE68A]/45 px-3.5 py-2.5">
+                <div className="text-[11px] font-semibold text-[#78350F]">
                   {t.urufLabel}
                 </div>
-                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#0F1F18]">
+                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#451A03]">
                   {stateConfig.urufGrams}g
                 </div>
-                <div className="mt-1 text-[10px] leading-snug text-[#5A5442]">
+                <div className="mt-1 text-[10px] leading-snug text-[#78350F]">
                   {t.urufHint}
                 </div>
               </div>
-              <div className="rounded-xl border border-emerald-950/8 bg-gradient-to-br from-[#F4F8F6] to-[#F5F3EC] px-3.5 py-2.5">
-                <div className="text-[11px] font-medium text-[#4B5E55]">
+              <div className="rounded-xl border border-cyan-500/20 bg-gradient-to-br from-[#ECFEFF] via-[#E6FFFA] to-[#F0FDF4] px-3.5 py-2.5">
+                <div className="text-[11px] font-semibold text-[#0E7490]">
                   {t.goldPriceLabel}
                 </div>
-                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#0F1F18]">
+                <div className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[#083344]">
                   {formatRm(goldPrice)}
                 </div>
               </div>
@@ -499,8 +499,8 @@ export default function App() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`btn-tactile flex flex-col items-start rounded-2xl border p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B523C]/40 ${
                       active
-                        ? 'border-transparent bg-gradient-to-br from-[#0E6046] via-[#0A4533] to-[#062C20] text-white shadow-md shadow-emerald-950/20 ring-1 ring-inset ring-white/15'
-                        : 'border-emerald-950/10 bg-white/80 text-[#0F1F18] backdrop-blur-sm hover:border-[#0B523C]/30 hover:bg-white hover:shadow-xs'
+                        ? 'border-transparent bg-gradient-to-br from-[#006C33] via-[#0D9488] to-[#0891B2] text-white shadow-lg shadow-teal-900/25 ring-1 ring-inset ring-white/25'
+                        : 'border-emerald-950/10 bg-white/80 text-[#0F1F18] backdrop-blur-sm hover:border-teal-600/40 hover:bg-white hover:shadow-sm'
                     }`}
                   >
                     <Icon
@@ -876,7 +876,7 @@ export default function App() {
                   href={stateConfig.paymentPortalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-tactile inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#FAF0D2] to-[#E6C87E] px-4 py-2.5 text-xs font-bold text-[#072B20] shadow-sm shadow-black/20 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                  className="btn-tactile inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FDE047] via-[#F5B82E] to-[#E5A00D] px-4 py-2.5 text-xs font-bold text-[#042F2E] shadow-md shadow-amber-950/25 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                 >
                   {t.summary.payPortalBtn}
                   <ExternalLink className="h-3.5 w-3.5" />
