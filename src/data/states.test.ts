@@ -27,6 +27,7 @@ describe('MALAYSIA_STATES rate integrity guardrails', () => {
     expect(byId.wp.urufGrams).toBe(800)
     expect(byId.johor.urufGrams).toBe(425)
     expect(byId.penang.urufGrams).toBe(250)
+    expect(byId.perak.urufGrams).toBe(500)
     expect(byId.kedah.urufGrams).toBe(200)
     expect(byId.kelantan.urufGrams).toBe(600)
     expect(byId.terengganu.urufGrams).toBe(850)
