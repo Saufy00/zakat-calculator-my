@@ -18,6 +18,7 @@ import { COPY, type Locale } from './data/i18n'
 import { MALAYSIA_STATES } from './data/states'
 import { calculateSummary } from './engine/summary'
 import { fetchLiveRates, type LiveRatesResponse } from './services/ratesClient'
+import { HaulTracker } from './components/HaulTracker'
 
 type TabId = 'pendapatan' | 'simpanan' | 'emas' | 'kwsp' | 'crypto'
 
@@ -852,6 +853,16 @@ export default function App() {
             </section>
           </aside>
         </div>
+
+        {/* Local Haul Tracker */}
+        <HaulTracker
+          locale={locale}
+          nisabRm={nisab}
+          onApplyLowestBalance={(val) => {
+            setSavingsBalance(String(val))
+            setActiveTab('simpanan')
+          }}
+        />
 
         {/* Common Scenarios FAQ */}
         <section className="no-print mt-8 rounded-2xl border border-[#E3E0D6] bg-white p-5 sm:p-6 shadow-xs">
